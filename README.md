@@ -25,44 +25,66 @@ The **Barangay Mahayahay Water Billing System** is a Django web-based applicatio
 
 ## Installation and setup
 
-### First installation on Windows
+### Prerequisites
 
-Install **64-bit Python 3.13** with pip. The setup uses Python 3.13.3. Clone the repository with Git or extract the complete project ZIP. Open PowerShell in the folder containing `manage.py` and keep the same session open throughout setup.
+Install [Git for Windows](https://git-scm.com/downloads/win) and [64-bit Python 3.13](https://www.python.org/downloads/windows/) with pip and the Python launcher. Open **Command Prompt (CMD)** in the folder where you want to save the project.
 
-1. Create a virtual environment outside the project.
-   ```powershell
-   $envDir = Join-Path $env:LOCALAPPDATA 'water-billing-runtime-52'
-   py -3.13 -m venv $envDir
-   $python = Join-Path $envDir 'Scripts\python.exe'
-   ```
-2. Install the runtime requirements.
-   ```powershell
-   & $python -m pip install -r requirements.txt
-   & $python -m pip check
-   ```
-   For the exact Windows x64 build with browser test dependencies, install `requirements-win-py313.lock` in a fresh environment instead.
-4. **Configure environment variables**
-   - Set variables in the runtime environment. `.env.example` lists their names. The application does not load a local file.
-   - Supply a strong, persistent `DJANGO_SECRET_KEY` from private storage. Keep it stable for printed bill codes. Changing it invalidates existing codes and sessions.
-   - Set `DJANGO_ALLOWED_HOSTS` to comma-separated hostnames. The default allows only localhost and 127.0.0.1. HTTPS cookies are enabled by default. Use `DJANGO_DEBUG=1` only for isolated local HTTP development.
-   - For a local HTTP demo, set `$env:DJANGO_DEBUG = '1'` in PowerShell. Leave Twilio credentials unset.
-   - Review existing staff and administrator accounts before rollout. Public registration is closed. Staff can collect payments. Financial reports and bulk notices require administrator access.
-   - See [TESTING.md]\(docs/TESTING.md) for migration safeguards, recovery checks and first-rate approval before generating bills.
-5. **Run migrations only on an approved target**
+### 1. Clone the project
 
-   The default target is the project-root `db.sqlite3`. Verify the recovery copy and migration history first.
-   ```powershell
-   & $python -B manage.py migrate
-   ```
-6. **Create Superuser**
-   ```powershell
-   & $python -B manage.py createsuperuser
-   ```
-7. **Run Development Server**
-   ```powershell
-   & $python -B manage.py runserver
-   ```
-   Access at `http://127.0.0.1:8000` with local development settings. Use the same $python for all commands to avoid starting Django from a different installation.
+```cmd
+git clone https://github.com/Ehndan/it-101-water-billing.git
+cd it-101-water-billing
+```
+
+If you downloaded the ZIP, extract it and open CMD in the folder containing `manage.py` instead.
+
+### 2. Create and activate a virtual environment
+
+```cmd
+py -3.13 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+### 3. Install the dependencies
+
+```cmd
+python -m pip install -r requirements.txt
+```
+
+### 4. Set up the local database
+
+```cmd
+python run_local.py setup
+```
+
+On a fresh installation, this runs Django's migrations and creates a protected signing key for printed bill codes. If you already have a database, follow the [upgrade checklist](docs/TESTING.md#release-checklist) before applying any pending migrations.
+
+### 5. Create an administrator account
+
+```cmd
+python manage.py createsuperuser
+```
+
+Follow the prompts. Your password stays hidden while you type.
+
+### 6. Start the server
+
+```cmd
+python run_local.py
+```
+
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) and sign in with your administrator account. Keep CMD open. Press **Ctrl+C** to stop the server.
+
+The local launcher loads the signing key, starts Django on this computer and disables live SMS. A plain `python manage.py runserver` requires you to configure the key manually.
+
+### Run again later
+
+Open CMD in the project folder and run these two commands.
+
+```cmd
+.venv\Scripts\activate.bat
+python run_local.py
+```
 
 ## Usage guide
 
