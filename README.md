@@ -4,7 +4,14 @@
 
 <p align="center"> <strong>IT 101 – Human-Computer Interaction &nbsp; | &nbsp; Group Project</strong> </p>
 
-<p align="center"> <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13"> <img src="https://img.shields.io/badge/Django-5.2.20%20LTS-087F66?logo=django&logoColor=white" alt="Django 5.2.20 LTS"> <img src="https://img.shields.io/badge/SQLite-Local-0369A1?logo=sqlite&logoColor=white" alt="SQLite local database"> <img src="https://img.shields.io/badge/SMS-Simulation-0E7490" alt="SMS simulation by default"> </p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=fff" alt="Python">
+  <img src="https://img.shields.io/badge/Django-%23092E20.svg?logo=django&logoColor=white" alt="Django">
+  <img src="https://img.shields.io/badge/SQLite-%2307405e.svg?logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS-1572B6?logo=css&logoColor=white" alt="CSS">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+</p>
 
 <p align="center"> <a href="#key-features">Features</a> · <a href="#installation-and-setup">Setup</a> · <a href="#usage-guide">Usage</a> · <a href="#notices-and-sms">SMS</a> · <a href="#additional-documentation">Docs</a> · <a href="#group-members-and-contributions">Team</a> </p>
 
