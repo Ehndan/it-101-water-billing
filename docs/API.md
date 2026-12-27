@@ -1,7 +1,7 @@
-# Water Billing System API Documentation
+# Water billing API documentation
 
 ## Overview
-The Water Billing System provides a comprehensive RESTful API for managing water billing operations, consumer accounts, meter readings, and notifications.
+The Barangay Mahayahay Water Billing System provides a comprehensive RESTful API for managing water billing operations, consumer accounts, meter readings, and notifications.
 
 ## Base URL
 ```
