@@ -1,144 +1,95 @@
 # Barangay Mahayahay Water Billing System
 
-See [release preparation and recovery](docs/RELEASE.md) before staging or publishing.
+**IT 101 Group Project**
 
-## Overview
+The Barangay Mahayahay Water Billing System is a Django web-based application designed to simplify water utility management for barangay personnel and residents. It provides centralized consumer management, meter reading records, automated bill calculations, configurable water rates, payment tracking, SMS notifications, and monthly financial reports. Residents can also securely check their billing information using a private bill code. The system aims to improve operational efficiency, billing accuracy, and transparency.
 
-The **Barangay Mahayahay Water Billing System** is a comprehensive web-based application designed to streamline water utility billing, consumer management, and payment tracking for the barangay's water distribution system. Built with Django and modern web technologies, the system provides an intuitive interface for administrators and staff to manage consumers, generate bills, and send notifications.
+## Project objectives
 
-## Features
+- Calculate charges consistently using the approved water rate for each billing month.
+- Prevent duplicate bills for the same consumer and period.
+- Preserve account history so staff can trace payments and explain corrections.
+- Help administrators identify overdue bills and monitor collections.
+- Give consumers a way to check a single bill without exposing their full account history.
 
-### Consumer Management
-- **Consumer records** – Disconnect accounts with billing or reading history. Only unused accounts can be deleted.
-- **Account Status Tracking** – Mark accounts as active or disconnected
-- **Search & Filter** – Quickly locate consumers by name
-- **Sortable Table** – Sort consumers by ID, name, contact, or status
+## Technologies and tools
 
-### Billing System
-- **Monthly rates** – Calculate charges using the approved tariff effective for the billing month. Configure the base charge, included volume and excess rate in Water Rates.
-- **Billing History** – View and manage paid/unpaid bills
-- **Corrections** – Retain issued bills and record the reason for eligible corrections to the latest unpaid bill.
-- **Track Bill** – Use the private printed code to view one bill's month, charge, balance, due date and payment status.
-- **Unique Constraints** – Prevent duplicate bills for the same consumer/period
+| Component           | Technology                                                            |
+| ------------------- | --------------------------------------------------------------------- |
+| Backend             | Python 3.13, Django 5.2.20 LTS, Django REST Framework 3.18.3          |
+| Local database      | SQLite                                                                |
+| User interface      | HTML5, CSS3 with Grid and Flexbox, vanilla JavaScript, Font Awesome 6 |
+| Windows development | PowerShell, Python venv, pip, Git (optional)                          |
+| Testing             | Django tests and optional browser tests                               |
+| SMS notifications   | Twilio (optional). Simulation is the default.                         |
 
-### Payment Management
-- **Full payments** – Record amount, date, collector and correction history
-- **Payment Tracking** – Monitor outstanding and paid amounts
-- **Status Badges** – Visual indicators for paid/unpaid status
+## Installation and setup
 
-### Reporting & Analytics
-- **Dashboard** – Real-time statistics on:
-  - Total consumers and active connections
-  - Outstanding bill count and total collections
-  - 6-month revenue trend chart
-- **Bill History Reports** – Track all paid transactions
-- **Ongoing Bills View** – Monitor unpaid bills by due date
+### First installation on Windows
 
-### Printing & Notifications
-- **Batch Print** – Print multiple bills for a selected billing period
-- **Individual Print** – Print specific customer bills
-- **Notice simulation** and separately confirmed SMS delivery
-- **Notification Types:**
-  - New Bill Notice
-  - Payment Reminder
-  - Disconnection Notice
+Install **64-bit Python 3.13** with pip. The setup uses Python 3.13.3. Clone the repository with Git or extract the complete project ZIP. Open PowerShell in the folder containing `manage.py` and keep the same session open throughout setup.
 
-### User Authentication
-- **Role-Based Access** – Admin and Staff user types
-- **Login/Logout** – Secure session management
-- **Protected Routes** – Login-required for all protected pages
-- **Permissions** – Admin-only actions for sensitive operations
-
-## Technology Stack
-
-- **Backend:** Django 5.2.20 LTS with Django REST Framework 3.18.3 on Python 3.13
-- **Database:** SQLite (tested locally)
-- **Frontend:** HTML5, CSS3, JavaScript (Vanilla)
-- **Icons:** Font Awesome 6
-- **Responsive Design:** Mobile-friendly CSS Grid & Flexbox
-
-## Installation & Setup
-
-### Configured Windows workstation
-
-From the project root, run `.\run-local.ps1 -Check` to check Django or `.\run-local.ps1` to start the local site at `http://127.0.0.1:8000/`. Stop it with Ctrl+C. Restart after code changes. This launcher expects an existing local database and the dedicated runtime below. It enables local debugging, disables live SMS and uses the current Windows user's protected signing key at `%LOCALAPPDATA%\MahayahayWaterBilling\local-signing-key.dpapi`.
-
-Keep that key private. A copy of the project alone cannot reproduce the local printed codes. The protected file depends on the original Windows profile. Use a separately managed persistent key for deployment.
-
-### Fresh setup
-
-For an existing database, start with the [release checklist](docs/TESTING.md#release-checklist). The current application requires billing migrations through 0005. A database at 0002 lacks the rate, receipt and notice changes required by this version.
-
-### Prerequisites
-- 64-bit Python 3.13 (tested with 3.13.3 on Windows)
-- pip
-- Git only when working from a repository
-
-### Steps
-
-1. Open PowerShell in the project root containing `manage.py`. For isolated regression testing, use [TESTING.md](docs/TESTING.md) instead of the application setup steps below.
-
-2. Create a virtual environment outside the project.
+1. Create a virtual environment outside the project.
    ```powershell
    $envDir = Join-Path $env:LOCALAPPDATA 'water-billing-runtime-52'
    py -3.13 -m venv $envDir
    $python = Join-Path $envDir 'Scripts\python.exe'
    ```
-
-3. Install the runtime requirements.
+2. Install the runtime requirements.
    ```powershell
    & $python -m pip install -r requirements.txt
    & $python -m pip check
    ```
    For the exact Windows x64 build with browser test dependencies, install `requirements-win-py313.lock` in a fresh environment instead.
-
 4. **Configure environment variables**
    - Set variables in the runtime environment. `.env.example` lists their names. The application does not load a local file.
    - Supply a strong, persistent `DJANGO_SECRET_KEY` from private storage. Keep it stable for printed bill codes. Changing it invalidates existing codes and sessions.
    - Set `DJANGO_ALLOWED_HOSTS` to comma-separated hostnames. The default allows only localhost and 127.0.0.1. HTTPS cookies are enabled by default. Use `DJANGO_DEBUG=1` only for isolated local HTTP development.
+   - For a local HTTP demo, set `$env:DJANGO_DEBUG = '1'` in PowerShell. Leave Twilio credentials unset.
    - Review existing staff and administrator accounts before rollout. Public registration is closed. Staff can collect payments. Financial reports and bulk notices require administrator access.
-   - See [TESTING.md](docs/TESTING.md) for migration safeguards, recovery checks and first-rate approval before generating bills.
-
+   - See [TESTING.md]\(docs/TESTING.md) for migration safeguards, recovery checks and first-rate approval before generating bills.
 5. **Run migrations only on an approved target**
 
    The default target is the project-root `db.sqlite3`. Verify the recovery copy and migration history first.
    ```powershell
    & $python -B manage.py migrate
    ```
-
 6. **Create Superuser**
    ```powershell
    & $python -B manage.py createsuperuser
    ```
-
 7. **Run Development Server**
    ```powershell
    & $python -B manage.py runserver
    ```
-   Access at `http://127.0.0.1:8000` with local development settings. Use the same `$python` for all commands to avoid starting Django from a different installation.
+   Access at `http://127.0.0.1:8000` with local development settings. Use the same $python for all commands to avoid starting Django from a different installation.
 
-## Usage Guide
+## Usage guide
 
-### For Administrators
-1. **Login** with admin credentials
-2. **Manage Consumers** – Add, edit or disconnect accounts
-3. **Generate Bills** – Create monthly bills with meter readings
-4. **Track Payments** – Mark bills as paid, monitor collections
-5. **Send Notifications** – Simulate notices or confirm SMS for unpaid accounts
-6. **View Reports** – Check dashboard for trends and statistics
+Administrators manage accounts, rates, reports, and bulk notices. Staff can look up consumers, review billing history, print bills, and collect full payments. Public registration is closed.
 
-### For Staff
-1. **Login** with staff credentials
-2. **View Bills** – Access ongoing and historical bills
-3. **Print Bills** – Generate batch or individual bill printouts
-4. **Consumer Info** – Look up consumer details and billing history
-5. **Track Status** – Monitor outstanding bills and record full payments
+### Walk through one billing cycle
 
-## SMS Configuration
+Use a fictional account and a local test database for a classroom demonstration.
 
-Both interfaces default to simulation and record outcomes without sending messages. Live SMS requires explicit confirmation and all three private environment settings (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`). Do not enable delivery until authorized. Use the recent notices list to review attempts. A provider acceptance does not confirm delivery. Check uncertain attempts with the provider before retrying to avoid duplicate messages.
+1. **Approve the rate.** Sign in as an administrator. In **Water Rates**, check the base charge, included volume, and excess rate effective for the selected month. Follow the [first-rate approval instructions]\(docs/TESTING.md) before generating the first bill.
+2. **Find the consumer.** Open **Consumers**, search by name, and confirm the account is active. Add a test consumer if needed.
+3. **Generate the bill.** Select the billing month and check the previous and current meter readings. A change from 125 m³ to 138 m³ means the consumer used **13 m³**. The amount due depends on the approved rate for that month.
+4. **Review and print.** Find the bill in **Ongoing Bills**. Check the charge and due date. Print one bill or select a billing period for batch printing. Keep the printed tracking code private.
+5. **Record full payment.** As staff or an administrator, confirm the amount, payment date, and collector. Verify that the paid bill appears in **Bill History**.
+6. **Review collections.** As an administrator, check the dashboard for outstanding bills, total collections, active connections, and the six-month revenue trend.
 
-## File Structure
+### Corrections and account history
+
+Record a reason when correcting an eligible latest unpaid bill. The system retains issued bills and payment correction history. Disconnect consumers with existing readings or bills. Only unused accounts can be deleted.
+
+## Notices and SMS
+
+Administrators can simulate a new bill notice, payment reminder, or disconnection notice. Use simulation for classroom demonstrations.
+
+Simulation records the outcome without sending a message. Live SMS requires explicit confirmation and all three private environment settings (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`). Do not enable delivery until authorized. Use the recent notices list to review attempts. A provider acceptance does not confirm delivery. Check uncertain attempts with the provider before retrying to avoid duplicate messages.
+
+## Project structure
 
 ```
 it-101-water-billing/
@@ -173,39 +124,26 @@ it-101-water-billing/
 
 ## Web routes
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/dashboard/` | GET | Admin dashboard |
-| `/bills/ongoing/` | GET | Unpaid bills list |
-| `/bills/history/` | GET | Paid bills archive |
-| `/consumers/` | GET | Consumer list |
-| `/consumers/add/` | POST | Create consumer |
-| `/consumers/edit/<id>/` | POST | Update consumer |
-| `/consumers/delete/<id>/` | POST | Delete consumer |
-| `/bills/generate/` | POST | Create bill |
-| `/bills/mark-paid/<id>/` | POST | Mark bill as paid |
-| `/bills/print/` | POST/GET | Print bills |
-| `/notifications/send/` | POST | Send bulk notifications |
+| Endpoint                  | Method   | Purpose                   |
+| ------------------------- | -------- | ------------------------- |
+| `/dashboard/`             | GET      | Admin dashboard           |
+| `/bills/ongoing/`         | GET      | Unpaid bills list         |
+| `/bills/history/`         | GET      | Paid bills archive        |
+| `/consumers/`             | GET      | Consumer list             |
+| `/consumers/add/`         | POST     | Create consumer           |
+| `/consumers/edit/<id>/`   | POST     | Update consumer           |
+| `/consumers/delete/<id>/` | POST     | Delete an unused consumer |
+| `/bills/generate/`        | POST     | Create bill               |
+| `/bills/mark-paid/<id>/`  | POST     | Mark bill as paid         |
+| `/bills/print/`           | POST/GET | Print bills               |
+| `/notifications/send/`    | POST     | Send bulk notifications   |
 
-## Troubleshooting
 
-### Bills Not Appearing
-- Verify consumer exists and has active status
-- Check billing period matches the month
-- Check the previous reading and the approved tariff for the billing month
+## Group members and contributions
 
-### Notifications Not Sending
-- Verify the chosen mode, private SMS configuration, unpaid status and a local mobile number beginning with 09. Disconnection notices require an overdue bill.
-- Review the recorded outcome and [notification API documentation](docs/api_documentation.md#notification-endpoints).
-
-### Permission Denied Errors
-- Ensure user is logged in with admin/superuser role
-- Check admin/staff status in user profile
-
-## Support & Maintenance
-
-For issues, bugs, or feature requests, contact the development team or file an issue in the repository.
-
----
-
-**Developed for:** Barangay Mahayahay
+| Group member            | Contribution    |
+| ----------------------- | --------------- |
+| Daniel L. Macaraeg Jr.  | Development     |
+| Peter John Q. Sarmiento | Development     |
+| Joel Daniel L. Navarra  | Development     |
+| Raymond Jay B. Mondres  | Documentation   | 
