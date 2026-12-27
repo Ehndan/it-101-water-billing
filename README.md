@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
 </p>
 
-<p align="center"> <a href="#key-features">Features</a> · <a href="#installation-and-setup">Setup</a> · <a href="#usage-guide">Usage</a> · <a href="#notices-and-sms">SMS</a> · <a href="#additional-documentation">Docs</a> · <a href="#group-members-and-contributions">Team</a> </p>
+<p align="center"> <a href="#key-features">Features</a> · <a href="#installation-and-setup">Setup</a> · <a href="#usage-guide">Usage</a> · <a href="#notices-and-sms">SMS</a> · <a href="#additional-documentation">Docs</a> · <a href="#group-members-and-contributions">Members</a> </p>
 
 * * *
 
