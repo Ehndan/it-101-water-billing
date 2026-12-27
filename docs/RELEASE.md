@@ -2,16 +2,16 @@
 
 ## Build a review candidate
 
-Use the Python environment from [README](../README.md#fresh-setup). Review the files in `tools/release-files.txt` for secrets, private data and missing additions whenever the project changes. The builder reads those exact working files including untracked changes. It does not inspect their contents for sensitive values.
+Activate the virtual environment from [README](../README.md#installation-and-setup). Review the files in `tools/release-files.txt` for secrets, private data and missing additions whenever the project changes. The builder reads those exact working files including untracked changes. It does not inspect their contents for sensitive values.
 
 ```powershell
-& $python -B tools/build_release.py
+python -B tools/build_release.py
 Get-FileHash .\dist\*.zip -Algorithm SHA256
 ```
 
 Record the printed SHA-256 separately and compare it before extraction. Identical inputs produce the same name and existing archives are never overwritten. Extract into a fresh directory and run [isolated tests](TESTING.md) there.
 
-Earlier commits contain local SQLite data and bytecode. Removing files from the Git index leaves that history intact. Keep that history private. For publication, review the extracted tree and initialize a clean repository only after approval. Keep private recovery material separate.
+Review the extracted files before publication. Keep local databases, signing keys and recovery material private.
 
 ## Configure staging first
 
@@ -29,9 +29,9 @@ Use a dedicated service account with a private writable data directory outside t
 Keep Twilio variables unset for rehearsal. Use a production WSGI server targeting `water_billing_system.wsgi:application` behind HTTPS. Server selection and certificates depend on the host. Serve only collected `staticfiles/` under `/static/`. Disable proxy caching for application responses. Validate the [proxy header](https://docs.djangoproject.com/en/5.2/ref/settings/#secure-proxy-ssl-header) and HTTP redirects before increasing the initial five-minute HSTS lifetime. Follow the [Django deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
 
 ```powershell
-& $python -B manage.py check --deploy
-& $python -B manage.py migrate --plan
-& $python -B manage.py collectstatic --noinput
+python -B manage.py check --deploy
+python -B manage.py migrate --plan
+python -B manage.py collectstatic --noinput
 ```
 
 Review every warning. W005 and W021 are expected during staging because subdomain HSTS and preload require domain-owner review. Keep both off until all affected hosts and long-term HTTPS commitments have been verified. Stop on other warnings, errors or unexpected migrations.

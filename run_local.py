@@ -1,4 +1,4 @@
-"""Local Windows launcher for run-local.cmd. Never imported by deployment settings."""
+"""Windows development launcher. Never imported by deployment settings."""
 import argparse
 import ctypes
 import os
@@ -12,7 +12,7 @@ class Blob(ctypes.Structure):
 
 
 def dpapi(data, *, encrypt):
-    """Use Windows current-user protection, compatible with run-local.ps1."""
+    """Use Windows current-user protection with the original signing key format."""
     buffer = ctypes.create_string_buffer(data)
     source = Blob(len(data), ctypes.addressof(buffer))
     result = Blob()
@@ -56,7 +56,7 @@ def main():
     os.chdir(Path(__file__).resolve().parent)
     fresh = not Path("db.sqlite3").exists()
     if fresh and action != "setup":
-        sys.exit("No local database. Run run-local.cmd setup first.")
+        sys.exit("No local database. Run python run_local.py setup first.")
     if not os.environ.get("DJANGO_SECRET_KEY"):
         os.environ["DJANGO_SECRET_KEY"] = signing_key(fresh)
     os.environ.update(DJANGO_DEBUG="1", DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1")
@@ -80,8 +80,8 @@ def main():
         command("migrate", "--check")
     if action == "setup":
         if fresh:
-            print("Create your first administrator with run-local.cmd admin")
-        print("Start the site with run-local.cmd")
+            print("Create your first administrator with python manage.py createsuperuser")
+        print("Start the site with python run_local.py")
 
 
 if __name__ == "__main__":
