@@ -1,5 +1,7 @@
 # Barangay Mahayahay Water Billing System
 
+**IT 101 – Human-Computer Interaction | Group Project**
+
 The **Barangay Mahayahay Water Billing System** is a Django web-based application designed to simplify water utility management for barangay personnel and residents. It provides centralized consumer management, meter reading records, automated bill calculations, configurable water rates, payment tracking, SMS notifications, and monthly financial reports. Residents can also securely check their billing information using a private bill code. The system aims to improve operational efficiency, billing accuracy, and transparency.
 
 ## Project objectives
@@ -9,6 +11,20 @@ The **Barangay Mahayahay Water Billing System** is a Django web-based applicatio
 - Preserve account history so staff can trace payments and explain corrections.
 - Help administrators identify overdue bills and monitor collections.
 - Give consumers a way to check a single bill without exposing their full account history.
+
+## Key features
+
+- Consumer account management
+- Meter reading and consumption tracking
+- Automated monthly billing
+- Configurable water rates
+- Payment recording and billing history
+- Bill corrections and audit history
+- Individual and batch bill printing
+- Public bill tracking
+- SMS notifications and reminders
+- Financial reports and collection monitoring
+- Role-based access control
 
 ## Technologies and tools
 
@@ -90,9 +106,7 @@ Administrators manage accounts, rates, reports, and bulk notices. Staff can look
 
 ### Walk through one billing cycle
 
-Use a fictional account and a local test database for a classroom demonstration.
-
-1. **Approve the rate.** Sign in as an administrator. In **Water Rates**, check the base charge, included volume, and excess rate effective for the selected month. Follow the [first-rate approval instructions]\(docs/TESTING.md) before generating the first bill.
+1. **Approve the rate.** Sign in as an administrator. In **Water Rates**, check the base charge, included volume, and excess rate effective for the selected month. Follow the first-rate approval instructions before generating the first bill.
 2. **Find the consumer.** Open **Consumers**, search by name, and confirm the account is active. Add a test consumer if needed.
 3. **Generate the bill.** Select the billing month and check the previous and current meter readings. A change from 125 m³ to 138 m³ means the consumer used **13 m³**. The amount due depends on the approved rate for that month.
 4. **Review and print.** Find the bill in **Ongoing Bills**. Check the charge and due date. Print one bill or select a billing period for batch printing. Keep the printed tracking code private.
@@ -138,8 +152,9 @@ it-101-water-billing/
 │   ├── urls.py
 │   └── wsgi.py
 ├── manage.py                  # Django CLI
+├── run_local.py               # Local setup and application launcher
 ├── requirements.txt           # Python dependencies
-└── README.md                  # This file
+└── README.md                  # Project documentation
 ```
 
 ## Web routes
@@ -158,6 +173,11 @@ it-101-water-billing/
 | `/bills/print/`           | POST/GET | Print bills               |
 | `/notifications/send/`    | POST     | Send bulk notifications   |
 
+## Additional documentation
+
+- [API documentation](docs/api_documentation.md)
+- [Testing and validation](docs/TESTING.md)
+- [Release and recovery guide](docs/RELEASE.md)
 
 ## Group members and contributions
 
@@ -168,4 +188,10 @@ it-101-water-billing/
 | Joel Daniel L. Navarra  | Development     |
 | Raymond Jay B. Mondres  | Documentation   | 
 
-<sub>This project was originally developed as part of a previous course and has been continued and refined for IT 101 – Human-Computer Interaction (HCI), with an emphasis on usability, accessibility, interface consistency, and overall user experience.<sub>
+---
+
+<p align="center">
+  <sub>This project was originally developed as part of a previous course and has been continued and refined for IT 101 – Human-Computer Interaction (HCI), with an emphasis on usability, accessibility, interface consistency, and overall user experience.</sub>
+</p>
+
+
