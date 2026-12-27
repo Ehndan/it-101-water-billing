@@ -22,7 +22,7 @@ The **Barangay Mahayahay Water Billing System** is a Django web-based applicatio
 Residents can also securely check their billing information using a **private bill code**. The system aims to improve operational efficiency, billing accuracy, and transparency.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Administrator Dashboard" width="100%">
+  <img src="docs/screenshots/dashboard.png" alt="Water Billing System Dashboard" width="100%">
 </p>
 
 ## Project objectives
