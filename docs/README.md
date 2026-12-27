@@ -1,4 +1,4 @@
-# Water billing documentation
+# Barangay Mahayahay Water Billing System Documentation
 
 - [Installation and daily use](../README.md)
 - [Regression tests and migration checks](TESTING.md)
