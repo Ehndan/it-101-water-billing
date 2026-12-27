@@ -1,5 +1,9 @@
 <a id="top"></a>
 
+<p align="center">
+  <img src="static/images/logo.png" alt="Barangay Mahayahay Logo" width="150">
+</p>
+
 <h1 align="center">Barangay Mahayahay Water Billing System</h1>
 
 <p align="center"> <strong>IT 101 – Human-Computer Interaction &nbsp; | &nbsp; Group Project</strong> </p>
@@ -179,8 +183,6 @@ Do not enable delivery until authorized. Use the recent notices list to review a
 
 ## Project structure
 
-<details> <summary><strong>View files and folders</strong></summary>
-
 ```text
 it-101-water-billing/
 ├── billing/                       # Main Django app
@@ -213,11 +215,9 @@ it-101-water-billing/
 └── README.md                      # Project documentation
 ```
 
-</details>
 
 ## Web routes
 
-<details> <summary><strong>View endpoints and HTTP methods</strong></summary>
 
 | Endpoint | Method | Purpose |
 | --- | --- | --- |
@@ -233,7 +233,6 @@ it-101-water-billing/
 | `/bills/print/` | POST/GET | Print bills |
 | `/notifications/send/` | POST | Send bulk notifications |
 
-</details>
 
 ## Additional documentation
 
