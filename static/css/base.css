@@ -273,16 +273,6 @@
     color: white;
 }
 
-/* Empty Row Styles */
-.empty-row {
-    background-color: var(--background-color);
-}
-
-.empty-row td {
-    color: #6c757d;
-    font-style: italic;
-}
-
 .logout-form {
     margin: 0;
     padding: 0;

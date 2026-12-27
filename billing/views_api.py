@@ -11,17 +11,14 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework.authtoken.models import Token
-from django.contrib.auth import authenticate, login, logout
-from django.db.models import Q
+from django.contrib.auth import login, logout
 from django.db import IntegrityError, OperationalError, transaction
 from datetime import datetime
 
-from .models import User, Consumer, MeterReading, Bill, Notification
+from .models import Consumer, MeterReading, Bill, Notification
 from .serializers import (
     UserSerializer, LoginSerializer, ConsumerSerializer,
     MeterReadingSerializer, BillSerializer, NotificationSerializer,
-    DashboardStatsSerializer
 )
 from .permissions import AdminAccess, BillingAccess, administrator
 from django.utils.decorators import method_decorator

@@ -5,7 +5,6 @@ Provides consistent error response formatting across all API endpoints.
 """
 
 from rest_framework.views import exception_handler
-from rest_framework import status
 
 
 def custom_exception_handler(exc, context):

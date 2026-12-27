@@ -7,12 +7,10 @@ from django.views.decorators.debug import sensitive_post_parameters
 
 from django.forms import modelform_factory
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import IntegrityError, OperationalError, transaction
-from django.db.models import Sum, Count, Q, Exists, OuterRef
-from django.core.paginator import Paginator
+from django.db.models import Sum, Q, Exists, OuterRef
 from django.http import HttpResponse, JsonResponse, HttpResponseNotFound
 from django.template.loader import render_to_string
 from .models import User, Consumer, Bill, Notification, MeterReading

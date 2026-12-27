@@ -141,14 +141,3 @@ class NotificationSerializer(serializers.ModelSerializer):
         fields = ('id', 'bill', 'bill_info', 'notification_type',
                   'message', 'sent_at', 'sent_successfully', 'outcome', 'initiated_by')
         read_only_fields = ('id', 'sent_at')
-
-
-class DashboardStatsSerializer(serializers.Serializer):
-    """Serializer for dashboard statistics."""
-    total_consumers = serializers.IntegerField()
-    active_bills = serializers.IntegerField()
-    connected_meters = serializers.IntegerField()
-    total_collections = serializers.DecimalField(max_digits=15, decimal_places=2)
-    monthly_collections = serializers.ListField(
-        child=serializers.DictField()
-    )
