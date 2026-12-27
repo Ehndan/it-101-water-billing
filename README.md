@@ -2,7 +2,7 @@
 
 **IT 101 Group Project**
 
-The Barangay Mahayahay Water Billing System is a Django web-based application designed to simplify water utility management for barangay personnel and residents. It provides centralized consumer management, meter reading records, automated bill calculations, configurable water rates, payment tracking, SMS notifications, and monthly financial reports. Residents can also securely check their billing information using a private bill code. The system aims to improve operational efficiency, billing accuracy, and transparency.
+The **Barangay Mahayahay Water Billing System** is a Django web-based application designed to simplify water utility management for barangay personnel and residents. It provides centralized consumer management, meter reading records, automated bill calculations, configurable water rates, payment tracking, SMS notifications, and monthly financial reports. Residents can also securely check their billing information using a private bill code. The system aims to improve operational efficiency, billing accuracy, and transparency.
 
 ## Project objectives
 
