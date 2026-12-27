@@ -6,7 +6,7 @@ Use 64-bit Python 3.13 on Windows (tested with 3.13.3), Google Chrome and the co
 $envDir = Join-Path $env:TEMP ('water-billing-tests-' + [guid]::NewGuid())
 py -3.13 -m venv $envDir
 $python = Join-Path $envDir 'Scripts\python.exe'
-& $python -I -m pip install --require-hashes -r requirements-win-py313.lock
+& $python -I -m pip install --require-hashes -r requirements/win-py313.lock
 & $python -I -m pip check
 & $python -B manage.py test billing billing.tests.browser.workflows --settings=water_billing_system.test_settings --noinput -v 2
 ```
@@ -92,9 +92,9 @@ Rehearse `0005_notice_outcomes` on a disposable copy. Reconcile existing notific
 ## Runtime verification
 
 - `requirements.txt` pins the application dependencies. Time zone data is explicit for Manila dates. Configuration is read from the process environment.
-- `requirements-test.txt` adds Playwright to those pins. Use this for a portable trial and rerun the tests on any new platform.
-- `requirements-win-py313.lock` pins all 24 runtime and test wheels with SHA-256 hashes. Regenerate and review it whenever the direct requirements change. Chrome itself is installed separately.
-- For an offline rebuild, download the locked wheels with `pip download --dest WHEELS -r requirements-win-py313.lock` on a matching connected system. Transfer the wheels and lock together. Add `--no-index --find-links WHEELS` to the installation command above.
+- `requirements/test.txt` adds Playwright to those pins. Use this for a portable trial and rerun the tests on any new platform.
+- `requirements/win-py313.lock` pins all 24 runtime and test wheels with SHA-256 hashes. Regenerate and review it whenever the direct requirements change. Chrome itself is installed separately.
+- For an offline rebuild, download the locked wheels with `pip download --dest WHEELS -r requirements/win-py313.lock` on a matching connected system. Transfer the wheels and lock together. Add `--no-index --find-links WHEELS` to the installation command above.
 
 ## Interface stabilization
 

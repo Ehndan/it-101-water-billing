@@ -45,8 +45,8 @@ docs/RELEASE.md
 docs/TESTING.md
 docs/api_documentation.md
 manage.py
-requirements-test.txt
-requirements-win-py313.lock
+requirements/test.txt
+requirements/win-py313.lock
 requirements.txt
 run_local.py
 static/css/base.css
