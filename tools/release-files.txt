@@ -1,6 +1,5 @@
 .env.example
 .gitignore
-CMD.md
 README.md
 billing/__init__.py
 billing/admin.py
