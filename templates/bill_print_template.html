@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Bill - Print</title>
+    <link rel="stylesheet" href="/static/css/print_bill.css?v=3">
+</head>
+<body>
+    {% if show_form %}
+    <div class="print-form-container">
+        <h1>Print Water Bills</h1>
+        
+        {% if error_message %}
+        <div class="alert alert-error">
+            <strong>{{ error_message }}</strong>
+        </div>
+        {% elif no_bills_message %}
+        <div class="alert alert-error">
+            <strong>No Bills Found</strong><br>
+            No bills found for the selected period and status. Please try a different selection.
+        </div>
+        {% endif %}
+        
+        <form id="print-bills-form" method="POST" action="{% url 'print_bills' %}" onsubmit="return handlePrintSubmit(event);">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label class="form-label" for="billing_period">Billing Period <span style="color: red;">*</span></label>
+                <input type="month" id="billing_period" name="billing_period" class="form-control" required>
+                <small style="color: #666; margin-top: 5px; display: block;">Please select a month with available bills</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="bill_status">Bill Status</label>
+                <select id="bill_status" name="bill_status" class="form-control">
+                    <option value="all">All bills</option>
+                    <option value="unpaid">Unpaid</option>
+                    <option value="paid">Paid</option>
+                </select>
+            </div>
+
+            <div class="form-buttons">
+                <button type="submit" class="btn btn-primary">Print Bills</button>
+                <button type="button" class="btn btn-secondary" onclick="window.close();">Close</button>
+            </div>
+        </form>
+    </div>
+    {% elif bills %}
+    {% for bill in bills %}
+    <article class="bill-container {{ bill.status }}">
+        <header>
+            <div class="brand"><img src="/static/images/logo.png" width="58" height="58" alt="">
+                <div>Barangay Mahayahay<strong>Water Billing System</strong></div>
+            </div>
+            <div class="reference"><h1>Water Invoice</h1>Bill No. <b>#{{ bill.pk|stringformat:"06d" }}</b></div>
+        </header>
+        <section class="account">
+            <div><h2>Bill to</h2><h3>{{ bill.consumer.get_full_name }}</h3>
+                <p>{{ bill.consumer.address }}</p><p>Meter No. <b>{{ bill.consumer.meter_number }}</b></p>
+            </div>
+            <dl>
+                <div><dt>Billing period</dt><dd>{{ bill.billing_period|date:"F Y" }}</dd></div>
+                <div><dt>Bill date</dt><dd>{{ bill.billing_period|date:"M j, Y" }}</dd></div>
+                <div><dt>Due date</dt><dd>{{ bill.due_date|date:"M j, Y" }}</dd></div>
+            </dl>
+        </section>
+        <h2>Meter readings</h2>
+        {% if bill.meter_reading %}
+        <dl class="readings">
+            <div><dt>Previous</dt><dd>{{ bill.meter_reading.previous_reading }} m³</dd></div>
+            <div><dt>Current</dt><dd>{{ bill.meter_reading.current_reading }} m³</dd></div>
+            <div><dt>Consumption</dt><dd>{{ bill.meter_reading.consumption|default_if_none:"—" }} m³</dd></div>
+        </dl>
+        {% else %}<p>Historical meter readings unavailable</p>{% endif %}
+        <table>
+            <thead><tr><th>Charge description</th><th>Rate</th><th>Amount</th></tr></thead>
+            <tbody>
+            {% with parts=bill.charge_breakdown %}
+            {% if parts %}
+            <tr><td>Monthly base charge</td><td>First {{ bill.tariff.included_volume|floatformat:"-1" }} m³</td><td>₱{{ bill.tariff.base_charge }}</td></tr>
+            <tr><td>Excess usage · {{ parts.excess|floatformat:"-1" }} m³</td><td>₱{{ bill.tariff.per_m3 }} per m³</td><td>₱{{ parts.extra_charge }}</td></tr>
+            {% else %}
+            <tr><td>Water service</td><td>{{ bill.tariff.description|default:"Historical rate unavailable" }}</td><td>₱{{ bill.amount }}</td></tr>
+            {% endif %}
+            {% endwith %}
+            </tbody>
+        </table>
+        <section class="settlement">
+            <div><b class="stamp">{{ bill.status|upper }}</b>
+                <p>{% if bill.status == 'paid' %}Paid in full. No further payment is due.{% else %}Please pay by {{ bill.due_date|date:"F j, Y" }} to avoid service disconnection.{% endif %}</p>
+            </div>
+            <dl>
+                <div><dt>Total charges</dt><dd>₱{{ bill.amount }}</dd></div>
+                <div><dt>Payment applied</dt><dd>{% if bill.status == 'paid' %}−₱{{ bill.amount }}{% else %}₱0.00{% endif %}</dd></div>
+                <div class="total"><dt>Amount due</dt><dd>₱{{ bill.balance }}</dd></div>
+            </dl>
+        </section>
+        <section class="tracking-strip">
+            <div><h2>Private tracking code</h2><code>{{ bill.tracking_code }}</code></div>
+            <p>Enter the full code on Track Bill to check your balance and payment status. Keep this code private.</p>
+        </section>
+        <p class="office">For billing questions, visit the Barangay Mahayahay office.</p>
+        {% if bill.status != 'paid' %}
+        <footer>
+            <h2>Payment slip <span>Bill #{{ bill.pk|stringformat:"06d" }}</span></h2>
+            <section>
+                <div><strong>{{ bill.consumer.get_full_name }}</strong><p>Meter {{ bill.consumer.meter_number }} · {{ bill.billing_period|date:"F Y" }}</p></div>
+                <div class="reference">Due {{ bill.due_date|date:"M j, Y" }}<strong>₱{{ bill.balance }}</strong></div>
+            </section>
+        </footer>
+        {% endif %}
+    </article>
+    {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 40px; color: #666;">
+        <h2>No bills to display</h2>
+        <p>Please use the form to select bills to print.</p>
+    </div>
+    {% endif %}
+
+    <script>
+        function handlePrintSubmit(event) {
+            const billingPeriod = document.getElementById('billing_period').value;
+            if (!billingPeriod) {
+                alert('Please select a billing period.');
+                event.preventDefault();
+                return false;
+            }
+            
+            // Submit with target="_blank" to open in new window
+            const form = document.getElementById('print-bills-form');
+            form.target = '_blank';
+            return true;
+        }
+
+        // Only auto-print and auto-close if showing bills, not the form
+        window.addEventListener('load', function() {
+            const hasBills = document.querySelectorAll('.bill-container').length > 0;
+            if (hasBills) {
+                // Auto-print the bills
+                window.print();
+            }
+        });
+        
+        // Auto-close after printing
+        window.addEventListener('afterprint', function() {
+            window.close();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Mahayahay Water Billing{% endblock %}
+
+{% block page_class %}home{% endblock %}
+{% block content %}
+<section class="hero">
+    {% include "waterline.html" %}
+    <h1><img src="/static/images/landing_logo.png" alt="Barangay Mahayahay Water Billing"></h1>
+    <div class="hero-links">
+        <a class="primary" href="{% url 'track_bill' %}">Track Your Bill <span aria-hidden="true">→</span></a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        {% else %}
+        <a href="{% url 'login' %}">Log in to Dashboard</a>
+        {% endif %}
+    </div>
+</section>
+<section class="guide" aria-label="Water billing features">
+    <article>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="#dce9ff" d="M8 47C-1 27 18 6 37 7c24 2 31 29 16 43S15 61 8 47Z"/>
+            <path fill="white" stroke="currentColor" d="M17 12h29v39l-5-3-5 3-5-3-5 3-5-3-4 3Z"/>
+            <path stroke="currentColor" d="M23 21h16M23 27h10M23 34h6"/>
+            <path fill="#7edbff" stroke="currentColor" d="M44 25c-3 6-11 12-11 19a11 11 0 1 0 22 0c0-7-8-13-11-19Z"/>
+            <path stroke="white" d="M38 43q0 5 5 6"/>
+        </svg>
+        <h2>Your monthly bill</h2>
+        <p>See the original water charge and how much you still owe for the month.</p>
+    </article>
+    <article>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="#d7f7ee" d="M6 30C6 8 41-3 55 18s-2 41-25 41S6 46 6 30Z"/>
+            <rect x="12" y="15" width="38" height="35" rx="6" fill="white" stroke="currentColor"/>
+            <path stroke="currentColor" d="M12 26h38M21 10v10M40 10v10M20 33h3m6 0h3m-12 8h3m6 0h3"/>
+            <circle cx="46" cy="44" r="12" fill="#76e1c7" stroke="currentColor"/>
+            <path stroke="currentColor" d="m40 44 4 4 8-9"/>
+        </svg>
+        <h2>Payment status</h2>
+        <p>Check the due date and see whether your payment has been recorded.</p>
+    </article>
+    <article>
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path fill="#e9e5ff" d="M9 24C18 3 46 1 56 24s-9 38-30 33S1 42 9 24Z"/>
+            <rect x="15" y="8" width="28" height="47" rx="6" fill="white" stroke="currentColor"/>
+            <path stroke="currentColor" d="M25 14h8M26 49h5M22 25h3m4 0h3"/>
+            <path fill="none" stroke="currentColor" d="M37 33v-5a7 7 0 0 1 14 0v5"/>
+            <rect x="32" y="32" width="24" height="19" rx="5" fill="#bdb2ff" stroke="currentColor"/>
+            <path stroke="currentColor" d="M44 40v4"/>
+        </svg>
+        <h2>Private access</h2>
+        <p>Each code opens one bill. No account needed. For a reprint, visit the barangay office.</p>
+    </article>
+</section>
+{% endblock %}

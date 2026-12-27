@@ -1,0 +1,54 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Track Bill{% endblock %}
+
+{% block page_class %}bill-lookup{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/lookup.css?v=5">{% endblock %}
+{% block content %}
+<section class="panel tracking" tabindex="-1">
+    {% if not current_bill %}
+    <div class="lookup-copy">
+    <img class="lookup-seal" src="/static/images/logo.png" alt="Barangay Mahayahay">
+    <h1>Track your<br> water bill</h1>
+    <form method="post" id="lookup">
+        {% csrf_token %}
+        <label for="code">Bill code</label>
+        <div class="search-line">
+        <input id="code" placeholder="Enter code" type="text" name="code" required maxlength="40" autocomplete="off" spellcheck="false" autocapitalize="characters"
+               {% if lookup_error %}aria-invalid="true" aria-describedby="code-error"{% endif %}>
+        <button type="submit" class="primary">Track<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+        </div>
+        {% if lookup_error %}<p id="code-error" class="alert alert-error" role="alert">{{ lookup_error }}</p>{% endif %}
+
+        <p id="lookup-status" role="status"></p>
+    </form>
+    </div>
+    <aside class="code-locator">
+        <div class="sample-paper" aria-hidden="true">
+            <div class="sample-head"><img src="/static/images/logo.png" alt="">Water bill <span>Sample</span></div>
+            <div class="sample-lines"></div>
+            <div class="sample-code">Bill code<strong>123-ABCD••••••••</strong></div>
+        </div>
+        <p>For a reprint, visit the barangay office.</p>
+    </aside>
+    {% else %}
+    <div class="lookup-result">
+        <header>
+            <img src="/static/images/logo.png" alt="Barangay Mahayahay">
+            <div>
+                <p>Water bill</p>
+                <h1>{{ current_bill.billing_period|date:"F Y" }}</h1>
+            </div>
+            <span class="status-badge status-{{ current_bill.status }}">{{ current_bill.status|title }}</span>
+        </header>
+        <dl aria-label="Payment Summary">
+            <div class="amount-due"><dt>Total Amount Due</dt><dd class="amount-value">₱{{ current_bill.balance|floatformat:"2g" }}</dd></div>
+            <div><dt>Original charge</dt><dd>₱{{ current_bill.amount|floatformat:"2g" }}</dd></div>
+            <div><dt>Due date</dt><dd>{{ current_bill.due_date|date:"F j, Y" }}</dd></div>
+        </dl>
+        <a href="{% url 'track_bill' %}" class="primary">Track another bill</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+{% block extra_js %}<script src="/static/js/track_bill.js"></script>{% endblock %}

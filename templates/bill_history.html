@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Bill History{% endblock %}
+{% block page_name %}Bill History{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/register.css">
+<link rel="stylesheet" href="/static/css/bill_history.css?v=2">
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/bill_history.js"></script>
+{% if can_report %}<script src="/static/js/receipt.js"></script>{% endif %}
+{% endblock %}
+
+{% block content %}
+<main class="bill-history register">
+    <div class="page-header">
+        <h1 class="page-title">Bill History</h1>
+        <span id="filter-state">All paid bills</span>
+    </div>
+    <div class="metrics" aria-live="polite">
+        <article class="green"><i class="fas fa-file-invoice"></i>Payments recorded<strong id="receipt-count">—</strong></article>
+        <article class="orange"><i class="fas fa-history"></i>Missing receipts<strong id="missing-count">—</strong></article>
+        {% if can_report %}
+        <article class="purple"><i class="fas fa-wallet"></i>Recorded collections<strong id="receipt-total">—</strong><small>Excludes bills without receipts</small></article>
+        {% endif %}
+    </div>
+    <div class="table-container">
+        {% include "register_filters.html" with history=True %}
+        <div class="table-responsive">
+            <table class="table paginated-table" aria-label="Paid bills">
+                <thead><tr>
+                    <th class="sortable" data-sort="bill_id">Bill ID</th>
+                    <th class="sortable" data-sort="consumer_name">Consumer</th>
+                    <th class="sortable" data-sort="billing_period">Billing month</th>
+                    <th class="sortable" data-sort="payment_date" data-default-sort>Paid on</th>
+                    <th class="sortable" data-sort="amount">Amount</th>
+                    <th>Receipt</th>
+                    <th>Details</th>
+                </tr></thead>
+                <tbody>
+                {% for bill in bills %}
+                    <tr data-search-id="{{ bill.pk }}" data-bill-id="{{ bill.pk }}" data-period="{{ bill.billing_period|date:'Y-m' }}"
+                        {% if bill.receipt %}data-record="recorded" data-paid-on="{{ bill.receipt.payment_date|date:'Y-m-d' }}"
+                        data-collector="{{ bill.receipt.collector_id }}" {% if can_report %}data-paid="{{ bill.receipt.amount|floatformat:'2u' }}"{% endif %}
+                        {% else %}data-record="missing"{% endif %}>
+                        <td>#{{ bill.pk }}</td>
+                        <td>{{ bill.consumer.get_full_name }}</td>
+                        <td>{{ bill.billing_period|date:"M Y" }}</td>
+                        <td data-sort-value="{{ bill.receipt.payment_date|date:'Y-m-d' }}">
+                            {% if bill.receipt %}{{ bill.receipt.payment_date|date:"M j, Y" }}
+                            <small>{{ bill.receipt.collector.username }}</small>
+                            {% else %}Date unknown{% endif %}
+                        </td>
+                        <td>₱{{ bill.amount|floatformat:"2g" }}</td>
+                        <td>
+                            {% if bill.receipt %}
+                                {% if can_report %}
+                                <a href="{% url 'payment_history' bill.receipt.pk %}" class="row-action receipt-action"
+                                   aria-haspopup="dialog" data-tip="Review receipt" aria-label="Review #{{ bill.receipt.pk }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg?v=2#receipt"/></svg>
+                                    #{{ bill.receipt.pk }}
+                                </a>
+                                {% else %}#{{ bill.receipt.pk }}{% endif %}
+                                {% if bill.receipt.revision %}<small>Corrected</small>{% endif %}
+                            {% else %}<span class="missing">No receipt</span>{% endif %}
+                        </td>
+                        <td>
+                            <button class="row-action expand" aria-label="Details for bill {{ bill.pk }}" aria-expanded="false" data-tip="Bill details">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </button>
+                            <template>
+                                <dl>
+                                    <div><dt>Usage</dt><dd>{% if bill.meter_reading %}{{ bill.meter_reading.consumption }} m³{% else %}Unknown{% endif %}</dd></div>
+                                    <div><dt>Due date</dt><dd>{{ bill.due_date|date:"M j, Y" }}</dd></div>
+                                    {% if bill.receipt %}
+                                    <div><dt>Collector</dt><dd class="collector-name">{{ bill.receipt.collector.username }}</dd></div>
+                                    <div><dt>Amount received</dt><dd>₱{{ bill.receipt.amount|floatformat:"2g" }}</dd></div>
+                                    {% else %}
+                                    <div class="explanation">Marked paid in older records. The payment date and collector are unknown.</div>
+                                    {% endif %}
+                                </dl>
+                            </template>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+{% if can_report %}
+<dialog class="modal-overlay" id="payment-review" aria-labelledby="payment-title">
+    <div class="modal">
+        {% include "dialog_header.html" with heading_id="payment-title" heading="Payment receipt" %}
+        <div class="modal-body"></div>
+    </div>
+</dialog>
+{% endif %}
+{% endblock %}

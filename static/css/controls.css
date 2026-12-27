@@ -1,0 +1,86 @@
+/* Shared staff controls, loaded after page styles. */
+body { --action-height: 42px; --field-border: #c3cedf; }
+.main-content :is(.page-header .btn,.rates button,.form-actions .btn,.dash-action,.modal-footer .btn) {
+    min-height: var(--action-height);
+    height: auto;
+    padding: 10px 15px;
+    font: 600 14px/1.4 var(--font-family);
+    border-radius: 9px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.main-content :is(.btn-primary,button.dash-action,.rates button:not(#edit-rate)) { background: var(--blue); color: white; }
+.main-content :is(.btn-secondary,.modal-footer .btn-secondary) { background: #edf2ff; color: #294cad; border: 0; }
+.main-content .btn-danger:not(.row-action) { color: white; background: #b42322; }
+.main-content :is(.page-header .btn,.rates button,.modal-footer .btn,.form-actions .btn):hover { filter: brightness(.94); transform: none; }
+.main-content button:disabled { opacity: .55; cursor: not-allowed; }
+.main-content :is(button,a,input,select,textarea,summary):focus-visible { outline: 3px solid #5479df; outline-offset: 2px; }
+.main-content :is(.form-control,.rates select,.rates input:not([type=checkbox]),.register-filters select,#table-search) {
+    border: 1px solid var(--field-border);
+    border-radius: 9px;
+    min-height: var(--action-height);
+    color: var(--ink);
+    font: 400 14px/1.4 var(--font-family);
+}
+.main-content dialog.modal-overlay { color: var(--ink); font: 14px/1.5 var(--font-family); }
+.main-content dialog.modal-overlay .modal {
+    --pad: 22px;
+    padding: 0;
+    margin: auto;
+    width: min(510px,94vw);
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 20px 64px #10233c38;
+}
+.main-content dialog:has(#generate-bill-form,#add-consumer-form,#edit-consumer-form) .modal { width: min(620px,94vw); }
+.main-content #viewBillsModal .modal { width: min(820px,94vw); }
+.main-content dialog .modal-header, .main-content dialog .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    padding: 14px var(--pad);
+    background: white;
+    border-bottom: 1px solid var(--line);
+}
+.main-content dialog .modal-header { position: sticky; top: 0; z-index: 2; }
+.main-content dialog .modal-title { color: var(--ink); font: 650 19px/1.35 var(--font-family); margin: 0; overflow-wrap: anywhere; }
+.main-content dialog .modal-header .modal-close {
+    background: #f2f5fa; color: #455874; border: none; border-radius: 9px;
+    width: 38px; height: 38px; flex: none; font: 24px/1 sans-serif; padding: 0; cursor: pointer;
+}
+.main-content dialog .modal-header .modal-close:hover { background: #e5ebf8; }
+.main-content dialog .modal-body { margin: 0; padding: var(--pad); overflow-wrap: anywhere; }
+.main-content dialog .modal-footer {
+    justify-content: flex-end; flex-wrap: wrap;
+    border-top: 1px solid var(--line); border-bottom: 0;
+    padding: 16px 0 0; margin-top: 8px;
+}
+.main-content dialog .modal-footer .btn { min-width: 88px; border: 0; }
+.main-content dialog .form-group { min-width: 0; margin: 0 0 14px; }
+.main-content dialog :is(label,.form-label) { display: block; margin: 0 0 6px; font: 600 13px/1.45 var(--font-family); color: var(--ink); }
+.main-content dialog .form-control { width: 100%; min-width: 0; padding: 10px 12px; scroll-margin-top: 80px; }
+.main-content dialog input[readonly] { background: #f3f6fa; }
+.main-content dialog textarea { resize: vertical; }
+.main-content dialog :is(.alert,[role=alert]):not(:empty), .main-content .messages .alert {
+    display: block; padding: 12px 14px; border-radius: 9px; margin: 0 0 16px; animation: none; font-size: 14px;
+}
+.main-content dialog [role=alert]:not(:empty), .main-content .messages .alert-error { color: #90251d; background: #fff0ee; }
+.main-content .messages .alert-success { color: #086b4c; background: #e4f7ef; }
+.main-content dialog [hidden] { display: none; }
+.main-content dialog small { font-size: 13px; color: var(--muted); }
+.main-content dialog :is(#retry-rate,#retry-reading,#retry-records) { background: #edf2ff; color: #294cad; padding: 9px 14px; border: 0; border-radius: 9px; cursor: pointer; }
+.main-content dialog .calculation-preview { padding: 14px; margin: 0 0 10px; }
+@media (max-width: 680px) {
+    .main-content dialog.modal-overlay .modal { --pad: 16px; }
+    .main-content dialog .modal-header { padding-block: 10px; }
+    .main-content dialog .modal-footer .btn { flex: 1 0 auto; }
+    .main-content .page-header .btn { padding: 9px 8px; font-size: 13px; }
+    .main-content .register-filters select { font-size: 13px; }
+}

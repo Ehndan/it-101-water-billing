@@ -1,0 +1,1 @@
+"""Offline Django regression tests."""

@@ -1,0 +1,51 @@
+<div class="register-filters">
+    <label class="register-search">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        {% if directory %}
+        <input id="table-search" type="search" aria-label="Search by name, ID or meter" placeholder="Search by name, ID or meter">
+        {% else %}
+        <input id="table-search" type="search" aria-label="Search by consumer or bill ID" placeholder="Search by consumer or bill ID">
+        {% endif %}
+    </label>
+    {% if history %}
+    <button type="button" id="filter-toggle" aria-expanded="false">
+        Filters<span id="filter-count"></span>
+    </button>
+    {% endif %}
+    {% if not directory %}
+    <select id="period-filter" aria-label="Billing period">
+        <option value="">All months</option>
+        {% regroup bills by billing_period|date:'Y-m' as period_list %}
+        {% for period in period_list %}
+        <option value="{{ period.grouper }}">{{ period.list.0.billing_period|date:'F Y' }}</option>
+        {% endfor %}
+    </select>
+    {% endif %}
+    {% if directory %}
+    <select aria-label="Account status" data-filter-field="account">
+        <option value="">All accounts</option>
+        <option value="active">Active</option>
+        <option value="disconnected">Disconnected</option>
+    </select>
+    {% elif not history %}
+    <select aria-label="Due status" data-filter-field="due">
+        <option value="">All due dates</option>
+        <option value="overdue">Overdue</option>
+        <option value="today">Due today</option>
+        <option value="upcoming">Upcoming</option>
+    </select>
+    {% else %}
+    <label class="payment-day">Paid on <input type="date" data-filter-field="paidOn"></label>
+    <select aria-label="Collector" data-filter-field="collector">
+        <option value="">All collectors</option>
+        {% for person in collectors %}<option value="{{ person.pk }}">{{ person.username }}</option>{% endfor %}
+    </select>
+    <select aria-label="Receipt status" data-filter-field="record">
+        <option value="">All receipts</option>
+        <option value="recorded">With receipt</option>
+        <option value="missing">Missing receipt</option>
+    </select>
+    {% endif %}
+    <select class="register-sort" aria-label="Sort records"></select>
+    {% if history %}<button type="button" data-reset-filters>Clear filters</button>{% endif %}
+</div>

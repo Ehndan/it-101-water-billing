@@ -1,0 +1,28 @@
+/* Scale the shared public and staff layouts without changing printed documents. */
+@media screen {
+    .skip-content {
+        position: fixed; left: 10px; top: 10px; z-index: 9999;
+        padding: 10px 14px; border-radius: 8px; background: white; color: #254aaa;
+        font: 600 14px system-ui; transform: translateY(-150%);
+    }
+    .skip-content:focus { transform: none; }
+    :is(a,button,summary,th[tabindex]):focus-visible {
+        outline: 3px solid #365ace; outline-offset: 2px;
+    }
+    .sidebar .nav-item:focus-visible { outline-color: white; }
+    html { --ui-scale: 1.1; zoom: var(--ui-scale); }
+
+    /* Viewport units don't shrink when CSS zoom increases. */
+    body, #main-content {
+        min-height: calc(100vh / var(--ui-scale));
+        min-height: calc(100dvh / var(--ui-scale));
+    }
+    body > .sidebar { height: 100%; }
+    #main-content dialog.modal-overlay .modal {
+        max-width: 94%;
+        max-height: 92%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }
+}

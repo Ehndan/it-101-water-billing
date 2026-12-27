@@ -1,0 +1,26 @@
+.main-content #bill-correction .modal { width: min(660px,94vw); }
+.correction-page { max-width: 720px; margin: auto; padding: 20px; background: white; border-radius: 14px; }
+.correction { font: 14px/1.5 var(--font-family); color: var(--ink); overflow-wrap: anywhere; }
+.correction [hidden] { display: none !important; }
+.correction > strong { font-size: 17px; }
+.correction > p, .correction article p { margin: 4px 0; }
+.correction .reading-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 14px 0 10px; }
+.correction label { min-width: 0; display: block; font-weight: 600; }
+.correction .form-control { display: block; width: 100%; margin-top: 5px; }
+.correction #comparison { margin: 14px 0; }
+.correction #correction-rate-preview { font-size: 13px; margin-top: 6px; color: #475975; }
+.correction details { margin: 12px 0; }
+.correction summary { color: var(--blue); cursor: pointer; font-weight: 600; }
+.correction article { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.correction [role=alert] { color: #a42320; }
+.correction-page .modal-footer { display: flex; justify-content: end; gap: 10px; align-items: center; }
+.correction table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.correction :is(th,td) { padding: 7px clamp(3px,1vw,12px); text-align: right; border-bottom: 1px solid var(--line); }
+.correction th:first-child { text-align: left; background: transparent; }
+.correction tr > :last-child { color: #184994; background: #eff5ff; font-weight: 650; }
+.correction tbody tr:last-child { font-weight: bold; }
+
+@media(max-width: 480px) {
+    .correction table { font-size: 12px; }
+    .correction .reading-fields { grid-template-columns: 1fr; gap: 6px; }
+}

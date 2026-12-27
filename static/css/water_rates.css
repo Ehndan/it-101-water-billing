@@ -1,0 +1,70 @@
+.water-rates { max-width: 1550px; line-height: 1.45; --panel-gap: 20px; }
+.water-rates header, .rate-editor > summary, .timeline h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+}
+.water-rates header span { color: var(--muted); font-size: 13px; }
+.rate-panels section > p, .timeline details p, .advanced p { color: var(--muted); font-size: 14px; }
+.water-rates .metrics article { margin: 0; }
+.water-rates .metrics strong small { display: inline; font-size: 14px; }
+.rate-panels { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); gap: var(--panel-gap); }
+.rate-panels > section, .rate-editor {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 9px #20376606;
+    padding: var(--panel-gap);
+    min-width: 0;
+}
+.rate-editor { padding: 0; margin: var(--panel-gap) 0; }
+.water-rates summary { color: #3457c7; font-weight: 600; cursor: pointer; }
+.rate-editor > summary { padding: 14px var(--panel-gap); font-size: 17px; color: var(--ink); }
+.rate-editor > summary::-webkit-details-marker { display: none; }
+.toggle-label { color: white; font-size: 14px; background: var(--blue); padding: 10px 16px; border-radius: 9px; }
+.toggle-label::before { content: '+ New rate'; }
+.rate-editor[open] .toggle-label { background: #edf2ff; color: #3457c7; }
+.rate-editor[open] .toggle-label::before { content: 'Collapse'; }
+.water-rates form { margin: 0; padding: 0; border: 0; }
+#schedule-rate { border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; padding: 14px var(--panel-gap) var(--panel-gap); }
+.rate-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,175px),1fr)); gap: 12px; }
+.water-rates label { margin-top: 14px; font-size: 13px; }
+.water-rates input, .water-rates select { min-height: 42px; border: 1px solid #c7d2e3; border-radius: 9px; }
+.water-rates .errorlist { list-style: none; font-size: 13px; }
+.water-rates [aria-invalid=true] { border-color: #ae302b; }
+.advanced { padding: 12px 0; margin-top: 14px; border-block: 1px solid var(--line); }
+.advanced select { max-width: 340px; }
+.water-rates :focus-visible { outline: 3px solid #4971df; outline-offset: 2px; }
+.water-rates #comparison { border: 0; background: #f6f9ff; padding: 18px; border-radius: 10px; }
+.water-rates #comparison:focus { outline: 0; }
+.water-rates .approval { display: flex; align-items: center; gap: 10px; padding: 12px; color: #814108; background: #fff1d9; border-radius: 9px; }
+.water-rates .approval input { width: 19px; height: 19px; min-height: 0; flex: none; accent-color: var(--blue); }
+#edit-rate { background: white; color: #3457c7; margin-left: 6px; }
+#estimate-result:not(:empty) { display: block; margin-top: 14px; padding: 14px; background: #eaf2ff; color: #23448a; border-radius: 10px; font-weight: 600; }
+.water-rates .timeline article { position: relative; border: 0; padding: 0 0 18px 20px; margin: 0; border-left: 2px solid var(--line); }
+.timeline article:first-of-type { margin-top: var(--panel-gap); }
+.timeline article::before { content: ''; position: absolute; top: 5px; left: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--blue); }
+.timeline article:has(.current)::before { background: #11a47c; }
+.timeline h3 { font-size: 15px; justify-content: flex-start; }
+.timeline h3 span { color: #3457c7; background: #edf2ff; border-radius: 20px; padding: 3px 10px; font-size: 12px; }
+.timeline h3 .current { color: #08764f; background: #e4f7ee; }
+.timeline h3 .past { color: var(--muted); background: #edf0f6; }
+.timeline summary { font-size: 14px; }
+@media (max-width: 1280px) {
+    .water-rates { --panel-gap: 14px; }
+}
+@media (max-width: 1020px) {
+    .rate-panels { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 640px) {
+    .rate-editor > summary { font-size: 15px; }
+    .toggle-label { font-size: 13px; padding: 9px; }
+    .rate-fields { gap: 0; }
+    .water-rates #comparison { padding: 12px 4px; }
+    .water-rates table { font-size: 12px; }
+    .water-rates :is(th,td) { padding: 7px 3px; overflow-wrap: normal; }
+    .water-rates button { width: 100%; }
+    #edit-rate { margin: 8px 0 0; }
+}

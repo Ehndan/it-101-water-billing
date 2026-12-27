@@ -1,0 +1,93 @@
+#filter-state, .bill-history td small, .payment-detail dt { color: var(--muted); font-size: 13px; }
+#filter-toggle { display: none; }
+.bill-history .register-search { width: min(242px,100%); }
+.bill-history .register-filters { gap: 8px; }
+.bill-history .register-filters select { max-width: 185px; }
+.payment-day { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+.bill-history button { font: inherit; cursor: pointer; }
+.bill-history [data-reset-filters] { background: none; color: #3457c7; border: 0; font-size: 13px; font-weight: 600; padding: 10px 6px; }
+.bill-history .table :is(th,td):nth-child(5) { font-weight: 600; text-align: right; }
+.bill-history .table :is(th,td):nth-child(7) { text-align: right; width: 85px; }
+.bill-history td small { display: block; }
+.bill-history .missing { display: inline-block; font-size: 12px; padding: 5px 9px; color: #874808; background: #fff2de; border-radius: 15px; }
+.bill-history .expand { color: var(--muted); background: #f2f5fa; }
+.bill-history .expand[aria-expanded=true] svg { transform: rotate(180deg); }
+.bill-history .table .payment-detail td { background: #f5f8ff; color: var(--ink); text-align: left; }
+.payment-detail dl { display: flex; flex-wrap: wrap; gap: 14px 42px; }
+.payment-detail dd { margin: 3px 0 0; font-weight: 600; }
+.explanation { font-weight: 400; }
+.receipt-page { max-width: 540px; margin: auto; padding: 22px; background: white; border-radius: 14px; }
+.receipt-page h1 { font-size: 21px; margin: 16px 0; }
+.receipt-page .modal-footer { display: flex; justify-content: flex-end; gap: 10px; }
+.receipt-panel { color: var(--ink); font: 14px/1.5 var(--font-family); overflow-wrap: anywhere; }
+.receipt-panel [hidden] { display: none !important; }
+.bill-history .receipt-action { gap: 4px; font-variant-numeric: tabular-nums; }
+.receipt-heading { text-align: center; }
+.receipt-heading span { display: inline-flex; align-items: center; gap: 6px; color: #087653; font-weight: 600; }
+.receipt-heading svg { width: 17px; height: 17px; }
+.receipt-heading strong { display: block; font-size: 32px; line-height: 1.25; letter-spacing: -.8px; }
+.receipt-heading p { font-size: 16px; font-weight: 500; }
+.receipt-panel dt, .receipt-panel small { color: var(--muted); font-size: 13px; }
+.receipt-panel dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 18px 0 0; padding: 16px 0; border-top: 1px dashed #bac8dd; border-bottom: 1px solid var(--line); }
+.receipt-panel dl div:nth-child(even) { text-align: right; }
+.receipt-panel dd { margin: 2px 0 0; font-weight: 600; }
+.receipt-panel summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: #294cad; font-weight: 600; padding: 14px 3px 8px 0; }
+.receipt-panel summary::-webkit-details-marker { display: none; }
+.receipt-panel summary::after { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.receipt-panel details[open] summary::after { transform: rotate(225deg); }
+.receipt-panel article { padding: 0 0 0 12px; margin: 8px 0 16px; border-left: 3px solid #c7d7fd; }
+.receipt-panel small { display: block; font-size: 13px; }
+.receipt-panel p { margin: 5px 0; }
+.receipt-panel form > p:first-of-type { margin: 6px 0 14px; color: var(--muted); }
+.receipt-panel .form-control { display: block; width: 100%; }
+.receipt-panel [role=alert] { color: #90251d; }
+@container register (max-width: 970px) {
+    .bill-history .table tbody tr[data-bill-id] {
+        grid-template-columns: minmax(0,1fr) auto auto;
+        grid-template-areas: "name amount more" "info receipt more" "month receipt more" "date date date";
+        gap: 2px 10px;
+        align-items: center;
+    }
+    .bill-history tbody tr td[data-label]::before { display: none; }
+    .bill-history .table tbody tr[data-bill-id] td:first-child { grid-area: info; justify-self: start; }
+    .bill-history .table tbody tr[data-bill-id] td:nth-child(2) { grid-area: name; font-size: 14px; }
+    .bill-history .table tbody tr td:nth-child(3) { grid-area: month; color: var(--muted); }
+    .bill-history .table tbody tr td:nth-child(4) { grid-area: date; color: var(--muted); font-size: 13px; }
+    .bill-history .table tbody tr[data-record=recorded] td:nth-child(4)::before { content: 'Paid on '; display: inline; font-size: inherit; }
+    .bill-history .table tbody tr td:nth-child(4) small { display: inline; }
+    .bill-history .table tbody tr td:nth-child(4) small::before { content: ' · '; }
+    .bill-history .table tbody tr td:nth-child(5) { grid-area: amount; }
+    .bill-history .table tbody tr[data-bill-id] td:nth-child(6) { grid-area: receipt; text-align: right; }
+    .bill-history .table tbody tr td:nth-child(7) { grid-area: more; width: auto; }
+    .bill-history .table .expand::after { left: auto; right: 0; }
+    .bill-history .table tbody tr.payment-detail { display: block; background: #f5f8ff; }
+    .bill-history .table tbody tr.payment-detail td { display: block; }
+    .payment-detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .explanation { grid-column: 1/-1; }
+}
+@container register (max-width: 610px) {
+    .bill-history .register-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .bill-history .register-search, .bill-history .register-filters select { width: 100%; max-width: none; }
+    .bill-history .register-search, .payment-day { grid-column: 1/-1; }
+    #filter-toggle {
+        display: block;
+        min-height: 42px;
+        background: #edf2ff;
+        color: #3457c7;
+        border: 0;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    #filter-toggle::after { content: ' ▾'; }
+    #filter-toggle[aria-expanded=true]::after { content: ' ▴'; }
+    #filter-toggle[aria-expanded=false] ~ :not(.register-sort) { display: none; }
+    .bill-history #period-filter { grid-column: 1/-1; }
+    .bill-history .register-sort { grid-row: 2; grid-column: 2; }
+    .bill-history [data-reset-filters] { grid-column: 1/-1; }
+    .payment-day input { flex: 1; }
+    .bill-history .register-filters select { font-size: 13px; }
+    .bill-history .table tbody tr[data-bill-id] { gap: 2px 6px; padding: 12px; }
+    .bill-history .table tbody tr[data-bill-id] td:nth-child(2) { grid-column: 1; }
+    .bill-history .table tbody tr[data-bill-id] td:nth-child(6) { white-space: normal; }
+}

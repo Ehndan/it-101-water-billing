@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Receipt #{{ receipt.pk }}{% endblock %}
+{% block page_name %}Payment History{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/bill_history.css?v=2">{% endblock %}
+{% block content %}
+<main class="receipt-page">
+    <a href="{% url 'bill_history' %}">Back to bill history</a>
+    <h1>Receipt #{{ receipt.pk }}</h1>
+    {% include "receipt_panel.html" %}
+</main>
+{% endblock %}
+{% block extra_js %}<script src="/static/js/receipt.js"></script>{% endblock %}

@@ -1,0 +1,110 @@
+.dashboard .comparison { display: inline-block; padding: 4px 8px; border-radius: 6px; color: #12634f; background: #e6f8f0; }
+#sort-name, #collectionsChart[hidden] { display: none; }
+.dashboard { max-width: 1550px; margin: auto; color: var(--ink); font: 14px/1.45 var(--font-family); font-variant-numeric: tabular-nums; }
+.dashboard h1 { font-size: 29px; letter-spacing: -.8px; }
+.dashboard h2 { font-size: 17px; letter-spacing: -.3px; }
+.dashboard time, .dashboard small { color: var(--muted); font-size: 13px; }
+.dash-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dash-layout, .dash-side { display: grid; gap: 20px; }
+.dash-layout { align-items: start; grid-template-columns: minmax(0,1fr); }
+.with-reports { grid-template-columns: minmax(0,2.15fr) minmax(286px,1fr); }
+.dash-side { min-width: 0; }
+.dash-side section, .bill-heading { padding: 20px; }
+.bill-heading span { background: #edf2ff; color: #3658c8; font-size: 12px; padding: 3px 8px; border-radius: 7px; margin-left: 6px; }
+#table-search { border: 1px solid #dce2ef; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 13px; min-width: 0; }
+.dashboard table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.dashboard th, .dashboard td { height: 66px; border-block: 1px solid #edf0f6; padding: 6px 8px; white-space: nowrap; }
+.dashboard th { height: 42px; color: var(--muted); background: #f7f9fd; font-size: 12px; font-weight: 600; cursor: pointer; }
+.dashboard th[aria-sort=ascending]::after { content: ' ↑'; }
+.dashboard th[aria-sort=descending]::after { content: ' ↓'; }
+.dashboard :is(th,td):first-child { padding-left: 20px; }
+.dashboard :is(th,td):last-child { padding-right: 20px; text-align: right; font-weight: 600; }
+.dashboard td:nth-child(2), .dashboard td[colspan] { white-space: normal; overflow-wrap: anywhere; }
+.dashboard td[colspan] { text-align: center; color: var(--muted); }
+.dashboard tbody tr:hover { background: #fafbff; }
+.consumer-name { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.consumer-name::before {
+    content: attr(data-initials);
+    flex: none;
+    width: 32px;
+    text-align: center;
+    font: 600 11px/32px var(--font-family);
+    background: #e8efff;
+    color: var(--blue);
+    border-radius: 50%;
+}
+.bill-detail, #sort-name { color: #365aca; border: none; background: none; font: inherit; font-weight: 600; padding: 6px 0; cursor: pointer; }
+.bill-detail { min-width: 32px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+.bill-detail:hover { background: #edf2ff; border-radius: 6px; }
+.dashboard .pagination-info { font-size: 12px; color: var(--muted); }
+.dashboard .pagination-button { border-radius: 7px; padding: 8px 12px; }
+.dash-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: #eef3ff;
+    color: #3457c7;
+}
+button.dash-action { background: var(--blue); color: white; }
+.dash-action::after { content: '›'; margin-left: auto; font-size: 19px; line-height: 1; }
+.dash-action:hover { filter: brightness(.94); }
+.month-total { font-size: 22px; margin: 12px 0; overflow-wrap: anywhere; }
+.month-total small { flex: none; }
+#collectionsChart { width: 100%; font-size: 11px; fill: var(--muted); }
+.dash-side summary { color: #3457c7; cursor: pointer; }
+.dash-side p, .dash-side summary { font-size: 13px; margin-top: 10px; overflow-wrap: anywhere; }
+.lifetime { border-top: 1px solid var(--line); padding-top: 12px; }
+#bill-summary .modal-body { display: grid; gap: 12px; overflow-wrap: anywhere; }
+#bill-summary .summary-person strong { display: block; font-size: 18px; }
+#bill-summary :is(dt,#summary-meter) { color: var(--muted); font-size: 13px; }
+#bill-summary dl { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin: 0; border-top: 1px solid var(--line); padding: 14px 0 4px; }
+#bill-summary dd { margin: 3px 0 0; font-weight: 600; }
+#bill-summary .summary-balance { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; background: #edf3ff; color: #2549ac; padding: 14px; border-radius: 10px; }
+#bill-summary .summary-balance strong { font-size: 22px; }
+#bill-summary a { text-decoration: none; text-align: center; }
+@media (max-width: 1280px) {
+    .dash-layout, .dash-side { gap: 14px; }
+    .dash-side section, .bill-heading { padding: 14px; }
+    .consumer-name::before { display: none; }
+}
+@media (max-width: 1160px) {
+    .with-reports { grid-template-columns: minmax(0,1fr); }
+    .dash-side { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row; align-items: start; }
+}
+@media (max-width: 768px) {
+    .dashboard h1 { font-size: 23px; }
+    .dashboard time { font-size: 11px; }
+}
+@media (max-width: 640px), (min-width: 769px) and (max-width: 910px) {
+    .dash-side { grid-template-columns: minmax(0,1fr); }
+    .bill-heading { flex-wrap: wrap; }
+    #sort-name { display: block; font-size: 12px; }
+    #table-search { width: 100%; }
+    .dashboard table, .dashboard tbody { display: block; }
+    .dashboard thead { display: none; }
+    .dashboard tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto auto;
+        align-items: center;
+        gap: 4px 9px;
+        border-top: 1px solid var(--line);
+        padding: 12px 14px;
+    }
+    .dashboard tbody tr td, .dashboard tbody tr td:first-child, .dashboard tbody tr td:last-child { height: auto; border: none; padding: 0; font-size: 12px; }
+    .dashboard tbody tr td:nth-child(2) { grid-area: 1/1/2/3; font-size: 14px; }
+    .dashboard tbody tr td:nth-child(5) { grid-area: 1/3; font-size: 14px; }
+    .dashboard td:nth-child(4)::before { content: 'Due '; }
+    .dashboard td:nth-child(3), .dashboard td:nth-child(4) { color: var(--muted); }
+    .dashboard td[colspan] { grid-column: 1/-1; }
+    .consumer-name::before { display: none; }
+    .dashboard .pagination-container { padding: 12px; }
+}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/dashboard.css">{% endblock %}
+{% block extra_js %}<script src="/static/js/dashboard.js"></script>{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+<main class="dashboard">
+    <div class="dash-row">
+        <h1>Dashboard</h1>
+        <time datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"F j, Y" }}</time>
+    </div>
+    <div class="metrics">
+        <article><i class="fas fa-users" aria-hidden="true"></i>Total consumers<strong>{{ total_consumers }}</strong></article>
+        <article><i class="fas fa-file-invoice" aria-hidden="true"></i>Active bills<strong>{{ active_bills }}</strong></article>
+        <article><i class="fas fa-gauge" aria-hidden="true"></i>Connected meters<strong>{{ connected_meters }}</strong></article>
+        {% if can_report %}
+        <article><i class="fas fa-wallet" aria-hidden="true"></i>Collections this month<strong>₱{{ this_month|floatformat:"2g" }}</strong></article>
+        {% endif %}
+    </div>
+
+    <div class="dash-layout{% if can_report %} with-reports{% endif %}">
+        <section class="table-container">
+            <div class="dash-row bill-heading">
+                <h2>Active bills <span>{{ active_bills }}</span></h2>
+                <button type="button" id="sort-name">Consumer ↕</button>
+                <input type="search" id="table-search" aria-label="Search consumer or bill ID" placeholder="Search consumer or ID">
+            </div>
+            <div class="table-responsive">
+                <table class="paginated-table" aria-label="Active unpaid bills">
+                    <thead>
+                        <tr>
+                            <th class="sortable" data-sort="bill_id">Bill ID</th>
+                            <th class="sortable" data-sort="consumer_name">Consumer</th>
+                            <th class="sortable" data-sort="consumption">Usage</th>
+                            <th class="sortable" data-sort="due_date">Due date</th>
+                            <th class="sortable" data-sort="amount">Amount due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in ongoing_bills %}
+                        <tr data-search-id="{{ bill.bill_id }}">
+                            <td><button type="button" class="bill-detail" aria-haspopup="dialog" data-meter="{{ bill.consumer.meter_number }}" data-period="{{ bill.billing_period|date:'F Y' }}">#{{ bill.bill_id }}</button></td>
+                            <td><span class="consumer-name" data-initials="{{ bill.consumer.first_name|first|upper }}{{ bill.consumer.last_name|first|upper }}">{{ bill.consumer.get_full_name }}</span></td>
+                            <td>{% if bill.meter_reading %}{{ bill.meter_reading.consumption }} m³{% else %}—{% endif %}</td>
+                            <td data-sort-value="{{ bill.due_date|date:'Y-m-d' }}">{{ bill.due_date|date:"M j, Y" }}</td>
+                            <td>₱{{ bill.amount|floatformat:"2g" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5">No ongoing bills found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% if can_report %}
+        <div class="dash-side">
+            <section>
+                <h2>Quick actions</h2>
+                <button type="button" class="dash-action" data-action="generate-report" aria-label="Generate monthly report">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i> Monthly report
+                </button>
+                {% if user.is_superuser and user.is_staff %}
+                <a href="/admin/" class="dash-action"><i class="fas fa-user-shield" aria-hidden="true"></i> Admin panel</a>
+                {% endif %}
+            </section>
+            <section>
+                <div class="dash-row"><h2>Collections</h2><small>Last 6 months</small></div>
+                <div class="dash-row month-total">
+                    <strong>₱{{ this_month|floatformat:"2g" }}</strong>
+                    <small>{{ today|date:"M Y" }}</small>
+                </div>
+                {% if comparison %}<small class="comparison">Month to date {{ comparison }}</small>{% endif %}
+                {{ series|json_script:"collection-series" }}
+                <svg id="collectionsChart" viewBox="0 0 300 165" aria-hidden="true" hidden>
+                    <defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#28ba90" stop-opacity=".24"/><stop offset="1" stop-color="#28ba90" stop-opacity="0"/></linearGradient></defs>
+                    <path stroke="#dce4ef" stroke-dasharray="4 4" d="M54 16H285M54 76H285M54 136H285"/>
+                    <path id="area" fill="url(#fade)"/>
+                    <path id="curve" fill="none" stroke="#12a57c" stroke-width="3" stroke-linejoin="round"/>
+                </svg>
+                <details>
+                    <summary>Monthly totals</summary>
+                    {% for item in series %}<p class="dash-row">{{ item.month }} <b>₱{{ item.total|floatformat:"2g" }}</b></p>{% endfor %}
+                </details>
+                <p class="dash-row lifetime">Recorded collections (all time) <b>₱{{ total_collections|floatformat:"2g" }}</b></p>
+                {% if unknown_paid_count %}<p>Excluded {{ unknown_paid_count }} paid bill{{ unknown_paid_count|pluralize }} with unknown payment date{{ unknown_paid_count|pluralize }} (₱{{ unknown_paid_amount|floatformat:2 }}).</p>{% endif %}
+            </section>
+        </div>
+        {% endif %}
+    </div>
+    <dialog id="bill-summary" class="modal-overlay" aria-labelledby="summary-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="summary-title" heading="" only %}
+            <div class="modal-body">
+                <div class="summary-person">
+                    <strong id="bill-consumer"></strong>
+                    <span id="summary-meter"></span>
+                </div>
+                <dl>
+                    <div><dt>Water usage</dt><dd id="bill-usage"></dd></div>
+                    <div><dt>Due date</dt><dd id="bill-date"></dd></div>
+                </dl>
+                <div class="summary-balance"><span>Amount due</span><strong id="bill-amount"></strong></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary modal-close">Close</button>
+                    <a class="btn btn-primary" id="open-selected-bill" href="{% url 'ongoing_bills' %}">Open bill →</a>
+                </div>
+            </div>
+        </div>
+    </dialog>
+    {% if can_report %}
+    <!-- Monthly Report Modal -->
+    <dialog id="report-modal-overlay" class="modal-overlay" aria-labelledby="report-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="report-modal-overlay-title" heading="Generate Monthly Report" only %}
+            <div class="modal-body">
+                <form method="GET" action="{% url 'generate_monthly_report' %}" id="report-form" target="_blank">
+                    <div class="form-group">
+                        <label class="form-label" for="report-month">Report Month</label>
+                        <input id="report-month" type="month" name="report_month" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="report-type">Report Type</label>
+                        <select id="report-type" name="report_type" class="form-control">
+                            <option value="summary">Summary</option>
+                            <option value="detailed">Detailed</option>
+                        </select>
+                    </div>
+
+                    {% include "dialog_actions.html" with action="Generate report" only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+    {% endif %}
+</main>
+{% endblock %}

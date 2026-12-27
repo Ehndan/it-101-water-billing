@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Consumers{% endblock %}
+
+{% block page_name %}Manage Consumers{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/consumers.css">
+<link rel="stylesheet" href="/static/css/register.css">
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/consumers.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="consumers register">
+    <div class="page-header">
+        <h1 class="page-title">Consumers <span class="record-count">{{ consumers|length }}</span></h1>
+        <button type="button" class="btn btn-primary" data-action="add-consumer"><i class="fas fa-plus"></i> Add Consumer</button>
+    </div>
+
+    <!-- Add Consumer Modal -->
+    <dialog id="consumer-modal-overlay" class="modal-overlay" aria-labelledby="consumer-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="consumer-modal-overlay-title" heading="New Consumer" only %}
+            <div class="modal-body">
+                <form method="POST" action="{% url 'add_consumer' %}" id="add-consumer-form">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-first_name">First Name</label>
+                        <input id="add-first_name" type="text" name="first_name" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-middle_initial">Middle Initial</label>
+                        <input id="add-middle_initial" type="text" name="middle_initial" class="form-control" maxlength="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-last_name">Last Name</label>
+                        <input id="add-last_name" type="text" name="last_name" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-contact_number">Contact Number</label>
+                        <input id="add-contact_number" type="text" name="contact_number" inputmode="numeric" class="form-control" pattern="\d{11}" title="Contact number must be 11 digits" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-address">Address</label>
+                        <textarea id="add-address" name="address" class="form-control" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-meter_number">Meter Number</label>
+                        <input id="add-meter_number" type="text" name="meter_number" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add-account_status">Account Status</label>
+                        <select id="add-account_status" name="account_status" class="form-control">
+                            <option value="active">Active</option>
+                            <option value="disconnected">Disconnected</option>
+                        </select>
+                    </div>
+
+                    <p role="alert" class="consumer-error"></p>
+                    {% include "dialog_actions.html" with action="Add consumer" only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Edit Consumer Modal -->
+    <dialog id="edit-consumer-modal-overlay" class="modal-overlay" aria-labelledby="edit-consumer-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="edit-consumer-modal-overlay-title" heading="Edit Consumer" only %}
+            <div class="modal-body">
+                <form method="POST" id="edit-consumer-form">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-first_name">First Name</label>
+                        <input id="edit-first_name" type="text" name="first_name" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-middle_initial">Middle Initial</label>
+                        <input id="edit-middle_initial" type="text" name="middle_initial" class="form-control" maxlength="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-last_name">Last Name</label>
+                        <input id="edit-last_name" type="text" name="last_name" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-contact_number">Contact Number</label>
+                        <input id="edit-contact_number" type="text" name="contact_number" inputmode="numeric" class="form-control" pattern="\d{11}" title="Contact number must be 11 digits" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-address">Address</label>
+                        <textarea id="edit-address" name="address" class="form-control" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-meter_number">Meter Number</label>
+                        <input id="edit-meter_number" type="text" name="meter_number" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-account_status">Account Status</label>
+                        <select id="edit-account_status" name="account_status" class="form-control">
+                            <option value="active">Active</option>
+                            <option value="disconnected">Disconnected</option>
+                        </select>
+                    </div>
+
+                    <p role="alert" class="consumer-error"></p>
+                    {% include "dialog_actions.html" with action="Save changes" only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Delete Consumer Modal -->
+    <dialog id="delete-consumer-modal-overlay" class="modal-overlay" aria-labelledby="delete-consumer-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="delete-consumer-modal-overlay-title" heading="Delete Consumer" only %}
+            <div class="modal-body">
+                <div class="alert alert-warning">
+
+                    <p>Deletion is permanent. Disconnect consumers with bills or meter readings instead.</p>
+                </div>
+
+                <div class="consumer-info">
+                    <div class="info-row">
+                        <span class="label">Consumer:</span>
+                        <span class="value" id="delete-consumer-name"></span>
+                    </div>
+                </div>
+
+                <form id="delete-consumer-form" method="POST">
+                    <input type="hidden" name="confirm">
+                    <p role="alert" id="delete-error"></p>
+                    {% csrf_token %}
+                    {% include "dialog_actions.html" with action="Delete consumer" destructive=True only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="table-container">
+        {% include "register_filters.html" with directory=True %}
+        <div class="table-responsive">
+        <table class="table paginated-table" aria-label="Manage Consumers">
+            <thead>
+                <tr>
+                        <th class="sortable" data-sort="consumer_id">
+                            ID
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="full_name">
+                            Full Name
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="contact">
+                            Contact
+                            <span class="sort-icon"></span>
+                        </th>
+                    <th>Address</th>
+                        <th class="sortable" data-sort="meter">
+                            Meter
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="status">
+                            Status
+                            <span class="sort-icon"></span>
+                        </th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for consumer in consumers %}
+                    <tr data-account="{{ consumer.account_status }}" data-search-id="{{ consumer.consumer_id }}" data-meter="{{ consumer.meter_number }}" data-consumer-id="{{ consumer.consumer_id }}">
+                    <td>#{{ consumer.consumer_id }}</td>
+                    <td>{{ consumer.get_full_name }}</td>
+                    <td>{{ consumer.contact_number }}</td>
+                    <td>{{ consumer.address }}</td>
+                    <td>{{ consumer.meter_number }}</td>
+                    <td>
+                        <span class="status-badge status-{{ consumer.account_status }}">
+                            {{ consumer.account_status|title }}
+                        </span>
+                    </td>
+                    <td>
+                            <div class="action-buttons">
+                                <button class="btn row-action btn-outline-primary" data-action="view-bills" data-url="{% url 'api:consumer-bills' consumer.pk %}" data-id="{{ consumer.consumer_id }}" data-tip="View records" aria-label="View records for {{ consumer.get_full_name }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#history"/></svg>
+                                </button>
+                                {% if user.is_superuser or user.user_type == 'admin' %}
+                                <button class="btn row-action btn-primary" data-action="edit-consumer" data-id="{{ consumer.consumer_id }}" data-tip="Edit consumer" aria-label="Edit {{ consumer.get_full_name }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#edit"/></svg>
+                                </button>
+                                {% if consumer.has_records %}
+                                <span class="row-action unavailable" role="button" aria-disabled="true" tabindex="0"
+                                      data-tip="Has records · Disconnect instead" aria-label="Delete unavailable for {{ consumer.get_full_name }}. Disconnect this account instead.">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#delete"/></svg>
+                                </span>
+                                {% else %}
+                                <button class="btn row-action btn-danger"
+                                        data-action="delete-consumer"
+                                        data-id="{{ consumer.consumer_id }}"
+                                        data-name="{{ consumer.get_full_name }}"
+                                        data-tip="Delete consumer" aria-label="Delete {{ consumer.get_full_name }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#delete"/></svg>
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<dialog id="viewBillsModal" class="modal-overlay" aria-labelledby="records-title">
+    <div class="modal">
+    {% include "dialog_header.html" with heading_id="records-title" heading="Consumer bills" close_label="Close records" only %}
+    <div class="modal-body">
+        <p id="records-status" role="status"></p>
+        <button type="button" class="btn btn-secondary" id="retry-records" hidden>Retry</button>
+        <div id="bills-table-container"></div>
+    </div>
+    </div>
+</dialog>
+{% endblock %}

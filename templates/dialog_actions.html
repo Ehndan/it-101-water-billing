@@ -1,0 +1,4 @@
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+    <button type="submit" class="btn {% if destructive %}btn-danger{% else %}btn-primary{% endif %}"{% if pending %} disabled{% endif %}>{{ action }}</button>
+</div>

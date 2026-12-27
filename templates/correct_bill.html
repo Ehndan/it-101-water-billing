@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Correct bill{% endblock %}
+{% block page_name %}Correct Bill{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/correction.css">{% endblock %}
+{% block content %}
+<main class="correction-page">
+    {% include "correction_form.html" %}
+</main>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/bill_preview.js"></script>
+<script src="/static/js/correct_bill.js"></script>
+{% endblock %}

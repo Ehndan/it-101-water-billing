@@ -1,0 +1,245 @@
+/* Shared by the billing and consumer registers. */
+.register {
+    container: register / inline-size;
+    max-width: 1550px;
+    margin: auto;
+    color: var(--ink);
+    font: 14px/1.45 var(--font-family);
+    font-variant-numeric: tabular-nums;
+}
+.register .page-header, .register .page-actions, .register-filters, .register .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.register .page-header { justify-content: space-between; margin: 0 0 22px; }
+.register .page-title { font-size: 29px; letter-spacing: -.8px; color: var(--ink); margin: 0; }
+.record-count {
+    vertical-align: middle;
+    padding: 4px 10px;
+    background: #e5ecff;
+    color: #3355be;
+    border-radius: 8px;
+    font-size: 13px;
+    letter-spacing: normal;
+}
+.register .btn {
+    font: 600 14px/1.4 var(--font-family);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9px;
+    padding: 11px 16px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color .15s, color .15s;
+}
+.register .btn-primary { background: var(--blue); color: white; border: 1px solid var(--blue); }
+.register .btn-outline-primary { background: white; color: #3457c7; border: 1px solid #cdd9fe; }
+.register .btn:hover:not(:disabled) { filter: brightness(.94); }
+.register .table-container {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 3px 9px #20376606, 0 1px 2px #20376604;
+}
+.register-filters { padding: 18px 20px; }
+.register-search { position: relative; width: min(325px,100%); }
+.register-search i { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--muted); }
+.register-filters :is(input,select) {
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--ink);
+    background: white;
+    border: 1px solid #d6dfec;
+    border-radius: 9px;
+    min-width: 0;
+    height: 42px;
+}
+.register-search input { width: 100%; padding-left: 40px; }
+.register-sort { display: none; }
+.register :focus-visible, #viewBillsModal :focus-visible { outline: 3px solid #4971df; outline-offset: 2px; }
+.register table, #bills-table-container table { width: 100%; border-collapse: collapse; }
+.register .table :is(td,th), #bills-table-container :is(td,th) {
+    padding: 14px 9px;
+    font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid #edf0f6;
+}
+.register .table th, #bills-table-container th {
+    font-size: 12px;
+    font-weight: 600;
+    background: #f7f9fd;
+    color: #526583;
+    border-top: 1px solid #edf0f6;
+    white-space: nowrap;
+}
+.register .table .sortable { cursor: pointer; }
+.register [aria-sort=ascending]::after { content: ' ↑'; }
+.register [aria-sort=descending]::after { content: ' ↓'; }
+.register .table :is(td,th):first-child { padding-left: 20px; }
+.register .table :is(td,th):last-child { padding-right: 20px; }
+.register .table td { height: 68px; }
+.register .table td:first-child { color: #365aca; white-space: nowrap; }
+.register .table td:nth-child(2), .register:not(.consumers) .table td:nth-child(6) { font-weight: 600; }
+.register:not(.consumers) .table :is(td,th):nth-child(6) { text-align: right; white-space: nowrap; }
+.register .table td[colspan] { white-space: normal; text-align: center; color: var(--muted); }
+.register .table tbody tr:hover { background: #fafbff; }
+.register .table a:not(.btn) { color: #3457c7; font-weight: 600; }
+.register .action-buttons { gap: 6px; flex-wrap: nowrap; }
+.register .row-action {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #edf2ff;
+    color: #3457c7;
+    white-space: nowrap;
+}
+.register .row-action svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+.register .receipt-action { padding-inline: 8px; text-decoration: none; }
+.register [data-action="view-bills"] { background: #f2ecff; color: #6942ba; }
+.register [data-action="print-bill"] { background: #edf2f7; color: #455874; }
+.register [data-action="mark-paid"] { background: #def7ec; color: #08734f; }
+.register .row-action.btn-danger { background: #fff0ef; color: #ae302b; }
+.register .row-action:is(:hover,:focus-visible) { box-shadow: inset 0 0 0 1px currentColor; transform: none; }
+.register .row-action:is(:hover,:focus-visible)::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 3;
+    bottom: calc(100% + 5px);
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--ink);
+    color: white;
+    font: 500 12px/1.5 var(--font-family);
+    pointer-events: none;
+}
+.register .row-action:last-child::after, .register .receipt-action::after { right: 0; }
+@media (pointer: coarse) {
+    .register .row-action { min-width: 44px; min-height: 44px; }
+    .register .row-action:hover:not(:focus-visible)::after { display: none; }
+}
+.register .status-badge {
+    display: inline-block;
+    padding: 4px 9px;
+    background: #edf0f6;
+    color: #53637b;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 20px;
+}
+.register :is(.status-active,.status-paid) { background: #e4f7ee; color: #08764f; }
+.register .status-unpaid { background: #fff3df; color: #935300; }
+.register [data-due="overdue"] .status-unpaid { background: #ffebea; color: #a42823; }
+.register [data-due="upcoming"] .status-unpaid { background: #edf2ff; color: #3153a4; }
+.register .pagination-container { border-color: var(--line); padding: 14px 20px; }
+.register .pagination-info { font-size: 12px; color: var(--muted); }
+.register .pagination-button { padding: 8px 12px; border-radius: 7px; }
+.register .calculation-preview { background: #eff4ff; border-radius: 10px; }
+.register .info-row, #mark-paid-modal-overlay .info-row { gap: 10px; overflow-wrap: anywhere; }
+.info-row .label { flex: none; }
+dialog .alert { animation: none; gap: 8px; }
+dialog .alert p { overflow-wrap: anywhere; }
+#mark-paid-modal-overlay .bill-info { padding: 12px; }
+#payment-error { color: #992d26; }
+@media (min-width: 680px) {
+    #add-consumer-form, #edit-consumer-form, #generate-bill-form {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        column-gap: 16px;
+    }
+    :is(#add-consumer-form,#edit-consumer-form,#generate-bill-form) > :not(.form-group),
+    .register .form-group:has(textarea,[name=consumer],[name=last_name],[name=contact_number],[name=billing_period],[name=due_date]) {
+        grid-column: 1 / -1;
+    }
+}
+@container register (max-width: 970px) {
+    .register-sort { display: block; }
+    .register .table thead { display: none; }
+    .register .table, .register .table tbody { display: block; }
+    .register .table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        padding: 16px 20px;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+    }
+    .register .table tbody tr td, .register .table tbody tr td:first-child,
+    .register .table tbody tr td:last-child, .register:not(.consumers) .table tbody tr td:nth-child(6) {
+        height: auto;
+        padding: 0;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+    }
+    .register td[data-label]::before {
+        display: block;
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+        margin-bottom: 3px;
+    }
+    .register td:nth-child(2) { grid-area: 1 / 1 / 2 / 3; font-size: 16px; }
+    .register td:nth-child(2)::before, .register td:has(.action-buttons)::before { display: none; }
+    .register td:first-child { grid-area: 1 / 3; justify-self: end; }
+    .register td:first-child::before { display: inline; margin-right: 4px; }
+    .register td:has(.action-buttons), .register td[colspan] { grid-column: 1 / -1; justify-self: stretch; }
+    .register .action-buttons { flex-wrap: wrap; }
+    .register .row-action { min-width: 44px; min-height: 44px; }
+    .register .row-action:is(:hover,:focus-visible)::after { top: calc(100% + 3px); bottom: auto; }
+    .register .row-action:first-child::after { left: 0; right: auto; }
+}
+@container register (max-width: 610px) {
+    .register .page-title { font-size: 23px; }
+    .register .page-header { margin-bottom: 14px; }
+    .register .page-header .btn { padding: 10px; font-size: 13px; }
+    .register .page-actions { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+    .register-filters { padding: 14px; gap: 8px; }
+    .register-search { width: 100%; }
+    .register-filters select { flex: 1 1 110px; padding-inline: 6px; }
+    .register .table tbody tr { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 16px 14px; }
+    .register .table tbody tr td:nth-child(2) { grid-column: 1/-1; font-size: 16px; }
+    .register td:first-child { grid-area: auto; justify-self: start; }
+    .register td:first-child::before { display: block; }
+    .register .action-buttons { gap: 10px; }
+    .register .pagination-container { padding: 12px; }
+}
+@media (max-width: 680px) {
+    #bills-table-container thead { display: none; }
+    #bills-table-container tbody tr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+    #bills-table-container td { border: 0; padding: 6px; }
+    #bills-table-container td::before { content: attr(data-label); display: block; font-size: 11px; color: var(--muted); }
+}
+@media (max-width: 370px) {
+    .page-actions .dash-icon { display: none; }
+}
+.register .row-action.unavailable { background: #eff1f5; color: #818b9c; cursor: not-allowed; }
+.register .row-action.unavailable:is(:hover,:focus)::after {
+    content: attr(data-tip); position: absolute; bottom: 100%; right: 0; z-index: 5;
+    background: var(--ink); color: white; border-radius: 6px; padding: 6px 9px;
+    font: 500 12px/1.5 var(--font-family); pointer-events: none;
+}
+@container register (max-width: 970px) {
+    .register .row-action.unavailable:focus::after { left: 0; right: auto; white-space: normal; width: 145px; }
+}

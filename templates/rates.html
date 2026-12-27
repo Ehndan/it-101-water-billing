@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load tz %}
+{% block title %}Water Rates{% endblock %}
+{% block page_name %}Water Rates{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/rates.css?v=2">
+<link rel="stylesheet" href="/static/css/water_rates.css">
+{% endblock %}
+{% block extra_js %}<script src="/static/js/water_rates.js"></script>{% endblock %}
+{% block content %}
+<main class="rates water-rates">
+    <header>
+        <h1>Water Rates</h1>
+        <span><i class="fas fa-calendar"></i> {{ month|date:"F Y" }}</span>
+    </header>
+    {% if current %}
+    <div class="metrics" aria-label="Current water rate">
+        <article class="green"><i class="fas fa-wallet"></i>Base charge<strong>₱{{ current.base_charge|floatformat:"2g" }}</strong></article>
+        <article class="blue"><i class="fas fa-droplet"></i>Included volume<strong>{{ current.included_volume|floatformat:"-1g" }} m³</strong></article>
+        <article class="purple"><i class="fas fa-gauge"></i>Excess charge<strong>₱{{ current.per_m3|floatformat:"2g" }} <small>per m³</small></strong></article>
+    </div>
+    {% else %}
+    <p role="alert">No approved rate covers this month. The suggested values are examples. Confirm the approved amounts before issuing bills.</p>
+    {% endif %}
+
+    <details class="rate-editor" {% if form.is_bound or not current %}open{% endif %}>
+        <summary><span>Schedule a new rate</span><span class="toggle-label" aria-hidden="true"></span></summary>
+        <form method="post" id="schedule-rate">
+            {% csrf_token %}
+            <p>Choose the first billing month for the new rate. Existing bills keep their original charges.</p>
+            {% if form.errors %}<div role="alert">Review the highlighted fields or message below. {{ form.non_field_errors }}</div>{% endif %}
+            <div class="rate-fields">
+                {% for field in form %}
+                {% if field.name != 'rounding' and field.name != 'reason' %}
+                <div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+                {% endif %}
+                {% endfor %}
+            </div>
+            <details class="advanced" {% if form.rounding.errors %}open{% endif %}>
+                <summary>Advanced settings</summary>
+                {{ form.rounding.label_tag }}{{ form.rounding }}{{ form.rounding.errors }}
+                <p>For a half cent, “ties up” rounds ₱10.125 to ₱10.13. “Ties to even” rounds it to ₱10.12.</p>
+            </details>
+            {{ form.reason.label_tag }}{{ form.reason }}{{ form.reason.errors }}
+            <button type="submit" name="action" value="preview">Preview charges</button>
+            {% if review %}
+            <section id="comparison" tabindex="-1" aria-labelledby="review-title">
+                <h2 id="review-title">Review changes for {{ form.instance.effective_month|date:"F Y" }}</h2>
+                <p>{{ form.instance.description }} · {{ form.instance.get_rounding_display }}</p>
+                <p>Before shows the charge under the existing schedule. A dash means no rate covers that month.</p>
+                <table>
+                    <thead><tr><th>Usage (m³)</th><th>Before</th><th>Proposed</th><th>Change</th></tr></thead>
+                    <tbody>{% for volume, old, new, delta in rows %}
+                        <tr><td>{{ volume|floatformat:1 }}</td><td>{% if old != None %}₱{{ old }}{% else %}—{% endif %}</td>
+                        <td>₱{{ new }}</td><td>{% if delta == None %}—{% elif delta == 0 %}₱0.00{% else %}{% if delta > 0 %}+{% else %}−{% endif %}₱{{ delta|stringformat:".2f"|cut:"-" }}{% endif %}</td></tr>
+                    {% endfor %}</tbody>
+                </table>
+                <input type="hidden" name="review" value="{{ review }}">
+                <label class="approval">
+                    <input type="checkbox" name="confirmed" value="yes" required>
+                    <span>I confirm the charges starting {{ form.instance.effective_month|date:"F Y" }}. Published rates are permanent.</span>
+                </label>
+                <button type="submit" name="action" value="publish">Approve and publish rate</button>
+                <button type="button" id="edit-rate">Edit proposal</button>
+            </section>
+            {% endif %}
+        </form>
+    </details>
+
+    <div class="rate-panels">
+        <section class="calculator">
+            <h2>Bill calculator</h2>
+            <p>Estimate a bill using the published rate for a billing month.</p>
+            <form id="estimate" action="{% url 'bill_preview' %}">
+                <label for="estimate-month">Billing month</label>
+                <input id="estimate-month" type="month" name="billing_period" value="{{ month|date:'Y-m' }}" required>
+                <label for="estimate-usage">Water usage (m³)</label>
+                <input id="estimate-usage" type="number" name="current_reading" step="0.1" min="0.1" max="999999999.9" placeholder="15" required>
+                <input type="hidden" name="previous_reading" value="0">
+                <button>Calculate</button>
+                <output for="estimate-month estimate-usage" id="estimate-result" aria-live="polite"></output>
+            </form>
+        </section>
+        <section class="timeline">
+            <h2>Published schedule</h2>
+            <p>Rates apply by billing month, even if a bill is issued later.</p>
+            {% for rate in schedule %}
+            <article>
+                <h3>{{ rate.effective_month|date:"F Y" }}
+                    {% if rate == current %}<span class="current">Current</span>{% elif rate.effective_month > month %}<span>Upcoming</span>{% else %}<span class="past">Past</span>{% endif %}
+                </h3>
+                <p>{{ rate.description }}</p>
+                <details>
+                    <summary>Approval details</summary>
+                    <p>{{ rate.reason }}</p>
+                    <p>{{ rate.get_rounding_display }} · Approved by {{ rate.approved_by.username }} on {{ rate.approved_at|timezone:"Asia/Manila"|date:"d M Y, H:i" }} Manila time</p>
+                </details>
+            </article>
+            {% empty %}<p>No published rates yet.</p>{% endfor %}
+        </section>
+    </div>
+</main>
+{% endblock %}

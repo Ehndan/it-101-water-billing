@@ -1,0 +1,58 @@
+{% load tz %}
+<section class="receipt-panel" data-receipt="{{ receipt.pk }}">
+    <div class="receipt-heading">
+        <span><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="currentColor"/><path d="m6 10 3 3 5-6" stroke="white" stroke-width="2" fill="none"/></svg>Paid in full</span>
+        <strong>₱{{ receipt.amount|floatformat:"2g" }}</strong>
+        <p>{{ receipt.bill.consumer.get_full_name }}</p>
+    </div>
+    <dl>
+        <div><dt>Billing month</dt><dd>{{ receipt.bill.billing_period|date:"F Y" }}</dd></div>
+        <div><dt>Bill number</dt><dd>#{{ receipt.bill_id }}</dd></div>
+        <div><dt>Payment date</dt><dd id="receipt-date">{{ receipt.payment_date|date:"M j, Y" }}</dd></div>
+        <div><dt>Collector</dt><dd id="receipt-collector">{{ receipt.collector.username }}</dd></div>
+    </dl>
+    <details class="receipt-log">
+        <summary>Payment history{% if receipt.revision %} · {{ receipt.revision }} correction{{ receipt.revision|pluralize }}{% endif %}</summary>
+        {% for change in history %}
+        <article>
+            <strong>Correction {{ change.revision }} · {{ change.actor.username }}</strong>
+            <small>{{ change.recorded_at|timezone:"Asia/Manila"|date:"M j, Y · g:i A" }} Manila</small>
+            <p>{{ change.old_date }} · {{ change.old_collector.username }} → {{ change.new_date }} · {{ change.new_collector.username }}</p>
+            <p>{{ change.reason }}</p>
+        </article>
+        {% endfor %}
+        <article>
+            <strong>Original payment</strong>
+            <small>{{ receipt.recorded_at|timezone:"Asia/Manila"|date:"M j, Y · g:i A" }} Manila</small>
+            <p>{{ receipt.original_date }} · collected by {{ receipt.recorded_by.username }}</p>
+        </article>
+    </details>
+    <form action="{% url 'payment_history' receipt.pk %}" method="post" {% if not error %}hidden{% endif %}>
+        {% csrf_token %}
+        <p>Changes update collection reports. The original entry is preserved.</p>
+        <input type="hidden" name="revision" value="{{ receipt.revision }}">
+        <div class="form-group">
+            <label for="paid-on">Payment date</label>
+            <input id="paid-on" class="form-control" type="date" name="payment_date" required value="{{ receipt.payment_date|date:'Y-m-d' }}" min="{{ receipt.bill.billing_period|date:'Y-m' }}-01" max="{{ today|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group">
+            <label for="collector">Collector</label>
+            <select id="collector" class="form-control" name="collector" required>
+                {% for person in collectors %}<option value="{{ person.pk }}" {% if person.pk == receipt.collector_id %}selected{% endif %}>{{ person.username }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="payment-reason">Reason for correction</label>
+            <input id="payment-reason" class="form-control" name="reason" required maxlength="300" pattern=".*\S.*">
+        </div>
+        <p role="alert" {% if not error %}hidden{% endif %}>{{ error|default:"" }}</p>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancel-payment-edit">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save correction</button>
+        </div>
+    </form>
+    <div class="modal-footer receipt-actions" {% if error %}hidden{% endif %}>
+        <button id="correct-payment" type="button" class="btn btn-secondary">Correct payment</button>
+        {% if dialog %}<button type="button" class="btn btn-primary modal-close">Done</button>{% endif %}
+    </div>
+</section>

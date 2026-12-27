@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}Ongoing Bills{% endblock %}
+
+{% block page_name %}Ongoing Bills{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/ongoing_bills.css">
+<link rel="stylesheet" href="/static/css/register.css">
+<link rel="stylesheet" href="/static/css/correction.css">
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/bill_preview.js"></script>
+<script src="/static/js/ongoing_bills.js"></script>
+<script src="/static/js/correct_bill.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="ongoing-bills register">
+    <div class="page-header">
+        <h1 class="page-title">Ongoing Bills <span class="record-count">{{ bills|length }}</span></h1>
+        <div class="page-actions">
+            <button type="button" class="btn btn-outline-primary" data-action="print-bills">
+                <i class="fas fa-print"></i> Print Bills
+            </button>
+            <button type="button" class="btn btn-primary" data-action="generate-bill">
+                <i class="fas fa-plus"></i> Generate Bill
+            </button>
+        </div>
+    </div>
+
+    <!-- Print Bills Modal -->
+    <dialog id="print-bills-modal-overlay" class="modal-overlay" aria-labelledby="print-bills-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="print-bills-modal-overlay-title" heading="Print Bills" only %}
+            <div class="modal-body">
+                <form method="POST" action="{% url 'print_bills' %}" id="print-bills-form" target="_blank">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="print-billing_period">Billing Period</label>
+                        <input id="print-billing_period" type="month" name="billing_period" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="print-bill_status">Bill Status</label>
+                        <select id="print-bill_status" name="bill_status" class="form-control">
+                            <option value="all">All bills</option>
+                            <option value="unpaid">Unpaid</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+
+                    {% include "dialog_actions.html" with action="Print bills" only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Add Modal Structure -->
+    <dialog id="bill-modal-overlay" class="modal-overlay" aria-labelledby="bill-modal-overlay-title">
+        <div class="modal">
+            {% include "dialog_header.html" with heading_id="bill-modal-overlay-title" heading="New Bill" only %}
+            <div class="modal-body">
+                <form method="POST" action="{% url 'generate_bill' %}" id="generate-bill-form">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label" for="bill-consumer">Consumer</label>
+                        <select id="bill-consumer" name="consumer" class="form-control" required>
+                            <option value="">Choose a consumer</option>
+                            {% for consumer in consumers %}
+                            <option value="{{ consumer.consumer_id }}">
+                                {{ consumer.get_full_name }} · {{ consumer.meter_number }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="new-bill-period">Billing Period</label>
+                        <input type="month" id="new-bill-period" name="billing_period" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="previous-reading">Previous Reading (m³)</label>
+                        <input type="number" id="previous-reading" name="previous_reading" class="form-control" step="0.1" readonly aria-describedby="reading-status">
+                        <small id="reading-status" role="status" aria-live="polite">Select a consumer to load the previous reading.</small>
+                        <button type="button" id="retry-reading" hidden>Retry</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="current-reading">Current Reading (m³)</label>
+                        <input type="number" id="current-reading" name="current_reading" class="form-control" step="0.1" required>
+                        <small class="form-text text-muted">Must be greater than previous reading</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="new-bill-due">Due Date</label>
+                        <input type="date" id="new-bill-due" name="due_date" class="form-control" required>
+                        <small class="form-text text-muted">Must be after the billing period</small>
+                    </div>
+
+                    <!-- Calculation Preview -->
+                    <div class="calculation-preview">
+                        <h3>Bill Preview</h3>
+                        <div class="preview-row">
+                            <span class="label">Consumption:</span>
+                            <span class="value"><span id="consumption-display">—</span> m³</span>
+                        </div>
+                        <div class="preview-row">
+                            <span class="label">Amount:</span>
+                            <span class="value">₱<span id="amount-display">—</span></span>
+                        </div>
+                        <div class="preview-info">
+                            <input type="hidden" name="tariff_id">
+                            <p id="rate-preview" role="status"></p>
+                            <button type="button" id="retry-rate" hidden>Retry preview</button>
+                        </div>
+                    </div>
+
+                    <p id="bill-error" role="alert"></p>
+                    {% include "dialog_actions.html" with action="Generate bill" pending=True only %}
+                </form>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="table-container">
+        {% include "register_filters.html" with directory=False %}
+        <div class="table-responsive">
+            <table class="table paginated-table" aria-label="Ongoing Bills" data-today="{{ today|date:'Y-m-d' }}">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="bill_id">
+                            Bill ID
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="consumer_name">
+                            Consumer
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="billing_period">
+                            Period
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="consumption">
+                            Usage (m³)
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="due_date">
+                            Due Date
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="amount">
+                            Amount
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th class="sortable" data-sort="status">
+                            Status
+                            <span class="sort-icon"></span>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr data-search-id="{{ bill.bill_id }}" data-period="{{ bill.billing_period|date:'Y-m' }}">
+                        <td>#{{ bill.bill_id }}</td>
+                        <td>{{ bill.consumer.get_full_name }}</td>
+                        <td>{{ bill.billing_period|date:'F Y' }}</td>
+                        <td>{{ bill.meter_reading.consumption|default_if_none:"—" }}</td>
+                        <td data-sort-value="{{ bill.due_date|date:'Y-m-d' }}">{{ bill.due_date|date:'M d, Y' }}</td>
+                        <td>₱{{ bill.amount|floatformat:"2g" }}</td>
+                        <td>
+                            <span class="status-badge status-unpaid" data-due-label>Unpaid</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                {% if user.is_superuser or user.user_type == 'admin' %}
+                                {% if bill.tariff_id and bill.meter_reading_id and not bill.later_record %}
+                                <a href="{% url 'edit_bill' bill.pk %}" class="btn row-action btn-outline-primary"
+                                   aria-haspopup="dialog" data-action="edit-bill" data-tip="Correct bill" aria-label="Correct bill {{ bill.pk }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#edit"/></svg>
+                                </a>
+                                {% else %}
+                                <span class="row-action unavailable" tabindex="0" role="button" aria-disabled="true"
+                                      data-tip="{% if bill.later_record %}Later reading or bill exists{% else %}Missing rate or reading{% endif %}"
+                                      aria-label="Correction unavailable for bill {{ bill.pk }}. {% if bill.later_record %}Later reading or bill exists.{% else %}Missing rate or reading.{% endif %}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#edit"/></svg>
+                                </span>
+                                {% endif %}
+                                {% endif %}
+                                <button class="btn row-action btn-outline-primary"
+                                        data-action="print-bill"
+                                        data-id="{{ bill.bill_id }}"
+                                        data-tip="Print bill" aria-label="Print bill {{ bill.pk }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#print"/></svg>
+                                </button>
+                                <button class="btn row-action btn-primary"
+                                        data-action="mark-paid"
+                                        data-month="{{ bill.billing_period|date:'F Y' }}"
+                                        data-id="{{ bill.bill_id }}"
+                                        data-consumer="{{ bill.consumer.get_full_name }}"
+                                        data-amount="{{ bill.amount }}"
+                                        data-tip="Collect payment" aria-label="Collect payment for bill {{ bill.pk }}">
+                                    <svg aria-hidden="true"><use href="/static/images/actions.svg#collect"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Record full payment Modal -->
+<dialog id="mark-paid-modal-overlay" class="modal-overlay" aria-labelledby="mark-paid-modal-overlay-title">
+    <div class="modal">
+        {% include "dialog_header.html" with heading_id="mark-paid-modal-overlay-title" heading="Record full payment" only %}
+        <div class="modal-body">
+            <div class="alert alert-info">
+
+                <p>Full payment only. Collector · {{ user.username }}</p>
+            </div>
+
+            <div class="bill-info">
+                <div class="info-row">
+                    <span class="label">Bill:</span>
+                    <span class="value" id="preview-bill-id"></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Consumer:</span>
+                    <span class="value" id="preview-consumer"></span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Amount:</span>
+                    <span class="value">₱<span id="preview-amount"></span></span>
+                </div>
+            </div>
+
+            <form id="mark-paid-form" method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="payment-amount">Amount received (PHP)</label>
+                    <input class="form-control" id="payment-amount" type="number" name="amount" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="payment-date">Payment date</label>
+                    <input class="form-control" id="payment-date" type="date" name="payment_date" required
+                           value="{{ today|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+                </div>
+                <p id="payment-error" role="alert"></p>
+                {% include "dialog_actions.html" with action="Record payment" only %}
+            </form>
+        </div>
+    </div>
+</dialog>
+
+<dialog id="bill-correction" class="modal-overlay" aria-labelledby="correction-title">
+    <div class="modal">
+        {% include "dialog_header.html" with heading="Correct bill" heading_id="correction-title" %}
+        <div class="modal-body" id="correction-body"></div>
+    </div>
+</dialog>
+{% endblock %}

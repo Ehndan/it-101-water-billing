@@ -1,0 +1,52 @@
+<form method="post" action="{% url 'edit_bill' bill.pk %}" id="correction" class="correction">
+    <strong>{{ bill.consumer.get_full_name }} · {{ bill.billing_period|date:"F Y" }}</strong>
+    <p>Bill #{{ bill.pk }} · Meter {{ bill.consumer.meter_number }} · Previous reading {{ bill.meter_reading.previous_reading }} m³</p>
+    {% csrf_token %}
+    <input type="hidden" name="tariff_id">
+    <input type="hidden" name="version" value="{{ bill.updated_at.isoformat }}">
+    <input type="hidden" name="billing_period" value="{{ bill.billing_period|date:'Y-m' }}">
+    <input type="number" hidden readonly name="previous_reading" value="{{ bill.meter_reading.previous_reading }}">
+    <div id="correction-fields">
+        <div class="reading-fields">
+            <label>Current reading (m³)<input class="form-control" type="number" name="current_reading" required step="0.1" value="{{ bill.meter_reading.current_reading }}"></label>
+            <label>Due date<input class="form-control" type="date" name="due_date" required min="{{ bill.billing_period|date:'Y-m' }}-02" value="{{ bill.due_date|date:'Y-m-d' }}"></label>
+        </div>
+        <label>Reason for correction<input class="form-control" name="reason" required maxlength="300" pattern=".*\S.*" title="Enter a reason for the correction"></label>
+    </div>
+    <section id="comparison">
+        <table aria-label="Bill comparison">
+            <thead><tr><th>Bill details</th><th>Recorded</th><th>Proposed</th></tr></thead>
+            <tbody>
+                <tr><th>Reading</th><td>{{ bill.meter_reading.current_reading }} m³</td><td id="new-reading"></td></tr>
+                <tr><th>Usage</th><td>{{ bill.meter_reading.consumption }} m³</td><td><span id="correction-consumption-display">—</span> m³</td></tr>
+                <tr><th>Due date</th><td>{{ bill.due_date|date:"j M Y" }}</td><td id="new-due"></td></tr>
+                <tr><th>Charge</th><td>₱{{ bill.amount }}</td><td>₱<span id="correction-amount-display">—</span></td></tr>
+            </tbody>
+        </table>
+        <p id="correction-rate-preview" role="status"></p>
+        <button type="button" id="correction-retry-rate" hidden>Retry preview</button>
+    </section>
+    <p id="review-reason" hidden></p>
+    {% if history %}
+    <details>
+        <summary>Correction history ({{ history|length }})</summary>
+        {% for event in history %}
+        <article>
+            <strong>{{ event.actor.username }} · {{ event.recorded_at|date:"d M Y H:i T" }}</strong>
+            <p>{{ event.old_current }} → {{ event.new_current }} m³ · ₱{{ event.old_charge }} → ₱{{ event.new_charge }} · Due {{ event.old_due }} → {{ event.new_due }}</p>
+            <p>{{ event.reason }}</p>
+        </article>
+        {% endfor %}
+    </details>
+    {% endif %}
+    <p role="alert" hidden></p>
+    <div class="modal-footer">
+        {% if dialog %}
+        <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+        {% else %}
+        <a href="{% url 'ongoing_bills' %}">Cancel</a>
+        {% endif %}
+        <button type="button" class="btn btn-secondary" id="revise" hidden>Back to edit</button>
+        <button class="btn btn-primary" type="submit" disabled>Review correction</button>
+    </div>
+</form>

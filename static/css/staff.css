@@ -1,0 +1,109 @@
+:root {
+    --sidebar-width: 236px;
+    --header-height: 74px;
+    --background-color: #f5f7fc;
+    --ink: #192b49;
+    --muted: #566981;
+    --line: #e4e9f2;
+    --blue: #3e5fd4;
+}
+.sidebar { background: linear-gradient(158deg,#5177e2,#405fd0 75%,#3655bf); }
+/* Reserve the full sidebar width immediately on initial load and viewport changes. */
+.sidebar, .main-content.with-sidebar { transition: none; }
+.sidebar-header { height: var(--header-height); }
+.logo-text { max-width: 130px; }
+.nav-section { padding: 22px 14px 0; }
+.nav-section h4 { margin-left: 14px; color: #eef3ff; font: 600 11px var(--font-family); letter-spacing: 1.4px; text-transform: uppercase; }
+.nav-item { padding: 13px 12px; font-size: 14px; border-radius: 9px; }
+.nav-item .icon { margin-right: 10px; font-size: 16px; }
+.nav-item[aria-current] { background: white; color: #365ace; font-weight: 600; }
+.dash-icon svg {
+    width: 19px;
+    height: 19px;
+    vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.user-info .dash-icon svg { width: 26px; height: 26px; }
+.account-toggle, .logout-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    color: var(--ink);
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    min-width: 0;
+}
+.account-toggle .username { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; max-width: 36vw; }
+.user-info .dropdown-content { z-index: 10; padding: 5px; border: 1px solid var(--line); border-radius: 10px; }
+.logout-btn { width: 100%; padding: 10px 12px; border-radius: 6px; }
+.logout-btn:hover { background: #edf2ff; }
+.top-bar { border-bottom: 1px solid var(--line); box-shadow: none; gap: 12px; font-size: 14px; }
+.dash-crumb { margin-right: auto; color: var(--muted); }
+.dash-logo { display: none; }
+.content-wrapper { padding: 28px 3%; min-width: 0; }
+
+@media (max-width: 1280px) {
+    .content-wrapper { padding: 22px 2%; }
+}
+@media (max-width: 768px) {
+    :root { --header-height: 64px; }
+    .dash-crumb { display: none; }
+    .dash-logo { display: block; width: 34px; margin-right: auto; }
+    .user-info { min-width: 0; }
+}
+
+.metrics { display: grid; gap: 20px; }
+.metrics { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); margin: 22px 0; }
+.metrics article, .dashboard section {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 3px 9px #20376606, 0 1px 2px #20376604;
+    min-width: 0;
+    margin: 0;
+}
+.metrics article { --accent: #23ae7d; padding: 18px; font-size: 13px; color: var(--muted); }
+.main-content .metrics > article { border-top: 3px solid var(--accent); }
+.dashboard .metrics article:nth-child(2) { --accent: #ee9626; }
+.dashboard .metrics article:nth-child(3) { --accent: #3989ed; }
+.dashboard .metrics article:nth-child(4) { --accent: #9266df; }
+.metrics i {
+    display: grid;
+    place-items: center;
+    float: right;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    font-size: 17px;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 11%, white);
+}
+.metrics strong { display: block; margin-top: 10px; color: var(--ink); font-size: clamp(22px,1.85vw,32px); letter-spacing: -.6px; overflow-wrap: anywhere; }
+.metrics article small { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.metrics .green { --accent: #23ae7d; }
+.metrics .blue { --accent: #3989ed; }
+.metrics .purple { --accent: #9266df; }
+.metrics .orange { --accent: #ee9626; }
+@media (max-width: 1280px) {
+    .metrics { gap: 14px; }
+    .metrics article { padding: 14px; }
+}
+@media (max-width: 1160px) {
+    .dashboard .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row; align-items: start; }
+}
+@media (max-width: 980px) {
+    .metrics:not(.dashboard .metrics) { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-flow: row; }
+    .metrics:not(.dashboard .metrics) article:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 768px) {
+    .metrics, .dashboard .metrics { margin: 14px 0; gap: 10px; align-items: stretch; }
+    .metrics article { padding: 11px; font-size: 12px; }
+    .metrics i { float: none; width: 26px; height: 26px; margin-bottom: 6px; font-size: 14px; }
+    .metrics strong { margin-top: 3px; font-size: 20px; }
+}

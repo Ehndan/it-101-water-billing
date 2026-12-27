@@ -1,0 +1,25 @@
+# Local settings and environments
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+/staticfiles/
+/dist/
+/media/
+*.dpapi
+*.bak
+/docs/archive/
+.pytest_cache/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
+
+# Python and local SQLite state
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

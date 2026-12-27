@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} consumer{% endblock %}
+{% block page_name %}Manage Consumers{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="/static/css/rates.css">{% endblock %}
+{% block content %}
+<main class="rates">
+    <h1>{{ action }} consumer</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button type="submit">Save consumer</button>
+        <a href="{% url 'consumers' %}">Cancel</a>
+    </form>
+</main>
+{% endblock %}

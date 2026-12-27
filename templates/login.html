@@ -1,0 +1,66 @@
+{% extends 'public_base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+<section class="panel personnel">
+    <img class="seal" src="/static/images/logo.png" alt="">
+    <img src="/static/images/logo_text_alt.png" alt="Water Billing" width="190" style="max-width:100%">
+    <h1>Barangay Personnel Login</h1>
+    <form method="POST" action="{% url 'login' %}">
+        {% csrf_token %}
+
+        {% if form.errors %}
+        <div class="alert alert-error" role="alert">
+            Your username and password didn't match. Please try again.
+        </div>
+        {% endif %}
+
+        {% if next %}
+            {% if user.is_authenticated %}
+            <div class="alert alert-error">
+                Your account doesn't have access to this page.
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                Please sign in to continue.
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="input-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" value="{{ form.username.value|default_if_none:'' }}" autocomplete="username" required autofocus>
+        </div>
+
+        <div class="input-group">
+            <label for="password">Password</label>
+            <div class="password-input-group">
+                <input type="password" name="password" id="password" autocomplete="current-password" required>
+                <button type="button" class="password-toggle" aria-controls="password" aria-label="Show password" title="Show password">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>
+                        <path class="eye-slash" d="M3 3L21 21"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="login-btn primary">Login</button>
+    </form>
+    <p class="help">Forgot your password? Contact your system administrator.</p>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script>
+const toggle = document.querySelector('.password-toggle');
+const password = document.getElementById('password');
+toggle.addEventListener('click', () => {
+    const show = password.type === 'password';
+    password.type = show ? 'text' : 'password';
+    toggle.title = show ? 'Hide password' : 'Show password';
+    toggle.setAttribute('aria-label', toggle.title);
+});
+</script>
+{% endblock %}

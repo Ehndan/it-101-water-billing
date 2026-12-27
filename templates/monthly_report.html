@@ -1,0 +1,101 @@
+{% load tz %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_month }} · {% if report_type == "detailed" %}Detailed report{% else %}Monthly summary{% endif %}</title>
+    <link rel="stylesheet" href="/static/css/monthly_report.css">
+</head>
+<body>
+<main>
+    <header>
+        <div class="brand">
+            <img src="/static/images/logo.png" width="56" height="56" alt="">
+            <div>Barangay Mahayahay<strong>Water Billing System</strong></div>
+        </div>
+        <div class="issued">Generated on <br>{% timezone "Asia/Manila" %}{% now "F d, Y" %}{% endtimezone %}</div>
+    </header>
+    <div class="title">
+        <h1>{{ report_month }}</h1>
+        <span>{% if report_type == "detailed" %}Detailed monthly report{% else %}Monthly summary{% endif %}</span>
+    </div>
+    <section class="metrics" aria-label="Billing totals">
+        <div>Total billed<strong>₱{{ total_amount|floatformat:"2g" }}</strong></div>
+        <div>Amount paid<strong>₱{{ total_paid|floatformat:"2g" }}</strong></div>
+        <div>Outstanding<strong>₱{{ total_unpaid|floatformat:"2g" }}</strong></div>
+    </section>
+    <section class="overview">
+        <h2>Billing activity</h2>
+        <dl>
+            <div><dt>Bills issued</dt><dd>{{ total_bills }}</dd></div>
+            <div><dt>Paid</dt><dd>{{ paid_bills }}</dd></div>
+            <div><dt>Unpaid</dt><dd>{{ unpaid_bills }}</dd></div>
+            <div><dt>Water usage</dt><dd>{{ total_consumption|floatformat:"1g" }} m³</dd></div>
+        </dl>
+        {% if total_bills %}
+        <div class="settled">
+            <div class="pair">Share of billed amount paid<strong>{{ collection_rate|floatformat:1 }}%</strong></div>
+            <div class="meter" aria-hidden="true"><div style="width:{{ collection_rate|floatformat:'1u' }}%"></div></div>
+            <p>{{ paid_bills }} of {{ total_bills }} bills paid ({{ paid_share|floatformat:1 }}% by count).</p>
+        </div>
+        {% else %}<p>No bills were issued for this period.</p>{% endif %}
+    </section>
+    <section class="collections">
+        <h2>Payments received in {{ report_month }}</h2>
+        <div class="pair">Total collections<strong>₱{{ collected|floatformat:"2g" }}</strong></div>
+        <p>Includes payments dated this month for any billing period. The billing totals above cover only bills for {{ report_month }}.</p>
+        {% if unknown_count %}
+        <p class="warning">Unknown payment date · {{ unknown_count }} paid bill{{ unknown_count|pluralize }} (₱{{ unknown_amount|floatformat:"2g" }}) excluded from dated collections.</p>
+        {% endif %}
+    </section>
+    <footer>Active consumers at time of reporting <b>{{ active_consumers }}</b></footer>
+
+    {% if report_type == 'detailed' %}
+    <section class="registers">
+        <table aria-label="Payments received">
+            <thead>
+                <tr><th colspan="6" class="caption">Payments received <span>{{ report_month }}</span></th></tr>
+                <tr><th>Receipt</th><th>Bill</th><th>Billing month</th><th>Payment date</th><th>Collector</th><th class="number">Received</th></tr>
+            </thead>
+            <tbody>
+            {% for receipt in receipts %}
+                <tr>
+                    <td data-label="Receipt">#{{ receipt.pk }}{% if receipt.revision %}<small>Corrected</small>{% endif %}</td>
+                    <td data-label="Bill">#{{ receipt.bill_id }}</td>
+                    <td data-label="Billing month">{{ receipt.bill.billing_period|date:"F Y" }}</td>
+                    <td data-label="Payment date">{{ receipt.payment_date|date:"M d, Y" }}</td>
+                    <td data-label="Collector">{{ receipt.collector.username }}</td>
+                    <td data-label="Received" class="number">₱{{ receipt.amount|floatformat:"2g" }}</td>
+                </tr>
+            {% empty %}<tr><td colspan="6">No dated payments this month.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+        <table aria-label="Detailed Bill List">
+            <thead>
+                <tr><th colspan="7" class="caption">Detailed Bill List <span>{{ report_month }}</span></th></tr>
+                <tr><th>Bill</th><th>Consumer / meter</th><th class="number">Usage (m³)</th><th class="number">Charge</th><th>Due date</th><th>Status</th><th>Paid on</th></tr>
+            </thead>
+            <tbody>
+            {% for bill in bills %}
+                <tr>
+                    <td data-label="Bill">#{{ bill.pk }}</td>
+                    <td data-label="Consumer / meter"><b>{{ bill.consumer.get_full_name }}</b><small>{{ bill.consumer.meter_number }}</small></td>
+                    <td data-label="Usage (m³)" class="number">{{ bill.meter_reading.consumption|floatformat:1|default:"—" }}</td>
+                    <td data-label="Charge" class="number">₱{{ bill.amount|floatformat:"2g" }}</td>
+                    <td data-label="Due date">{{ bill.due_date|date:"M d, Y" }}</td>
+                    <td data-label="Status"><b class="{{ bill.status }}">{{ bill.status|title }}</b></td>
+                    <td data-label="Paid on">{% if bill.receipt %}{{ bill.receipt.payment_date|date:"M d, Y" }}{% elif bill.status == "paid" %}Unknown{% else %}—{% endif %}</td>
+                </tr>
+            {% empty %}<tr><td colspan="7">No bills found for this period.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
+</main>
+<script>
+    window.addEventListener('afterprint', () => window.close());
+    window.addEventListener('load', () => window.print());
+</script>
+</body>
+</html>

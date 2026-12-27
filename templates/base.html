@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mahayahay Water Billing{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="/static/css/staff.css?v=2">
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="/static/css/site_footer.css">
+    <link rel="stylesheet" href="/static/css/display.css">
+    <link rel="stylesheet" href="/static/css/controls.css">
+</head>
+<body>
+    <a class="skip-content" href="#page-content">Skip to content</a>
+    {% if user.is_authenticated and not request.path == '/' %}
+    <dialog id="mobile-menu" aria-label="Navigation"></dialog>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <img src="/static/images/logo.png" alt="Logo" class="logo">
+            <img src="/static/images/logo_text.png" alt="Logo-text" class="logo-text">
+            <button id="toggleSidebar" aria-label="Toggle navigation" class="toggle-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h4>Main</h4>
+                <a href="{% url 'dashboard' %}" class="nav-item"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-chart-line"></i></span>
+                    <span class="text">Dashboard</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <h4>Bills</h4>
+                <a href="{% url 'ongoing_bills' %}" class="nav-item"{% if request.resolver_match.url_name == 'ongoing_bills' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-file-invoice"></i></span>
+                    <span class="text">Ongoing Bills</span>
+                </a>
+                <a href="{% url 'bill_history' %}" class="nav-item"{% if request.resolver_match.url_name == 'bill_history' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-history"></i></span>
+                    <span class="text">Bill History</span>
+                </a>
+                {% if user.is_superuser or user.user_type == 'admin' %}
+                <a href="{% url 'manage_rates' %}" class="nav-item"{% if request.resolver_match.url_name == 'manage_rates' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-droplet"></i></span>
+                    <span class="text">Water Rates</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="nav-section">
+                <h4>Consumers</h4>
+                <a href="{% url 'consumers' %}" class="nav-item"{% if request.resolver_match.url_name == 'consumers' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-users"></i></span>
+                    <span class="text">Manage Consumers</span>
+                </a>
+            </div>
+
+            {% if user.is_superuser or user.user_type == "admin" %}
+            <div class="nav-section">
+                <h4>Tools</h4>
+                <a href="{% url 'send_notifications' %}" class="nav-item"{% if request.resolver_match.url_name == 'send_notifications' %} aria-current="page"{% endif %}>
+                    <span class="icon"><i class="fas fa-bell"></i></span>
+                    <span class="text">Send Notifications</span>
+                </a>
+            </div>
+            {% endif %}
+        </nav>
+    </div>
+    {% endif %}
+
+    <div class="main-content {% if user.is_authenticated and not request.path == '/' %}with-sidebar{% else %}no-sidebar{% endif %}" id="main-content">
+        {% if user.is_authenticated and not request.path == '/' %}
+        <header class="top-bar">
+            <button id="open-menu" type="button" aria-haspopup="dialog" aria-controls="mobile-menu">Menu</button>
+            <span class="dash-crumb">Water Billing &nbsp; / &nbsp; <b>{% block page_name %}Staff portal{% endblock %}</b></span>
+            <img class="dash-logo" src="/static/images/logo.png" alt="Barangay Mahayahay">
+            <div class="user-info">
+                <button type="button" class="account-toggle" aria-expanded="false" aria-controls="account-options">
+                    <span class="username">Hello, {{ user.username }}</span>
+                    <i class="fas fa-circle-user"></i>
+                </button>
+                <div class="dropdown-content" id="account-options">
+                    <form method="post" action="{% url 'logout' %}" class="logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </header>
+        {% endif %}
+
+        <div class="content-wrapper" id="page-content" tabindex="-1">
+            {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %} 
+
+            {% block content %}
+            {% endblock %}
+        </div>
+
+        {% include "site_footer.html" %}
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script src="/static/js/base.js"></script>
+    <script src="/static/js/staff.js"></script>
+    {% block extra_js %}{% endblock %}
+    
+</body>
+</html>
