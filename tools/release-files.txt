@@ -1,5 +1,6 @@
 .env.example
 .gitignore
+CMD.md
 README.md
 billing/__init__.py
 billing/admin.py
@@ -48,7 +49,9 @@ manage.py
 requirements-test.txt
 requirements-win-py313.lock
 requirements.txt
+run-local.cmd
 run-local.ps1
+run_local.py
 static/css/base.css
 static/css/bill_history.css
 static/css/consumers.css
